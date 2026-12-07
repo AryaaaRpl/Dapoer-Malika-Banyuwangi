@@ -1,0 +1,127 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    /* Type: Bricolage Grotesque for display, Instrument Sans for everything else. */
+    --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /*
+     * Colour roles
+     *  daun ........... pandan green: structure, dark bands
+     *  daun-soft ...... pale green surface
+     *  kertas ......... page paper
+     *  tinta / lumut .. text primary / secondary
+     *  sambal ......... chili red: actions only
+     *  kunyit ......... turmeric: status markers only
+     *  garis .......... borders
+     */
+    --color-daun: #123524;
+    --color-daun-soft: #E5ECDE;
+    --color-kertas: #F6F8F2;
+    --color-tinta: #0F1F17;
+    --color-lumut: #44574B;
+    --color-sambal: #D7261E;
+    --color-sambal-dark: #B01D17;
+    --color-kunyit: #F2B705;
+    --color-garis: #CFD8C6;
+}
+
+@layer base {
+    html {
+        scroll-padding-top: 5rem;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-sambal);
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+
+    .on-dark :focus-visible {
+        outline-color: var(--color-kunyit);
+    }
+}
+
+@layer components {
+    /* Thermal-receipt slip: sawtooth bottom edge, "printed" once on load. */
+    .nota {
+        --tilt: 0deg;
+        --tooth: 12px;
+        -webkit-mask:
+            linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+            conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+        mask:
+            linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+            conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+        animation: nota-print 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    @media (min-width: 1024px) {
+        .nota {
+            --tilt: 2.5deg;
+            transform: rotate(var(--tilt));
+        }
+    }
+
+    /* Receipt row: label ........ value (dt grows a dotted leader) */
+    .leader-dt {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: baseline;
+        gap: 0.5rem;
+    }
+
+    .leader-dt::after {
+        content: '';
+        flex: 1 1 auto;
+        border-bottom: 2px dotted currentColor;
+        opacity: 0.35;
+        transform: translateY(-0.2em);
+    }
+
+    .barcode {
+        height: 34px;
+        background: repeating-linear-gradient(
+            90deg,
+            var(--color-tinta) 0 2px,
+            transparent 2px 4px,
+            var(--color-tinta) 4px 5px,
+            transparent 5px 8px,
+            var(--color-tinta) 8px 11px,
+            transparent 11px 13px
+        );
+    }
+}
+
+@keyframes nota-print {
+    from {
+        opacity: 0;
+        clip-path: inset(0 0 100% 0);
+        transform: translateY(-20px) rotate(var(--tilt));
+    }
+    to {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: translateY(0) rotate(var(--tilt));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    .nota {
+        animation: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+    }
+}

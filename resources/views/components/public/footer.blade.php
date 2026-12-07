@@ -1,0 +1,23 @@
+<footer class="on-dark bg-daun text-kertas">
+    <div class="mx-auto max-w-7xl border-t border-kertas/15 px-5 pb-10 pt-12 sm:px-8 sm:pt-16">
+        <div class="grid grid-cols-1 gap-10 md:grid-cols-12 md:items-end">
+            <div class="md:col-span-7">
+                <p class="font-display text-[clamp(2.25rem,7vw,4.5rem)] font-extrabold leading-[0.95] tracking-[-0.04em]">Dapoer Malika</p>
+                <p class="mt-3 max-w-sm text-sm leading-relaxed text-kertas/75">
+                    Etalase produk resmi dari Banyuwangi. Pemesanan melalui WhatsApp.
+                </p>
+            </div>
+
+            <nav aria-label="Navigasi Footer" class="md:col-span-5 md:justify-self-end">
+                <ul class="flex flex-wrap gap-x-7 gap-y-1 text-sm font-medium text-kertas/85">
+                    <li><a href="#produk" class="inline-flex min-h-11 items-center transition-colors hover:text-kunyit">Katalog</a></li>
+                    <li><a href="#cara-pesan" class="inline-flex min-h-11 items-center transition-colors hover:text-kunyit">Cara pesan</a></li>
+                    <li><a href="#tentang" class="inline-flex min-h-11 items-center transition-colors hover:text-kunyit">Tentang</a></li>
+                    <li><a href="#kontak" class="inline-flex min-h-11 items-center transition-colors hover:text-kunyit">Kontak</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <p class="mt-10 text-xs text-kertas/60">&copy; {{ date('Y') }} Dapoer Malika Banyuwangi. Seluruh hak cipta dilindungi.</p>
+    </div>
+</footer>
