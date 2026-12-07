@@ -2,6 +2,8 @@
 
 namespace App\Services\WhatsApp;
 
+use App\Services\Cart\CartSummary;
+
 /**
  * Generates WhatsApp Click-to-Chat URLs from server-configured phone numbers,
  * active validated templates, and server-derived runtime data (SRS FR-005, FR-012,
@@ -101,6 +103,130 @@ final class WhatsAppLinkGenerator
             normalizedPhone: $normalizedPhone,
             metadata: [
                 'encoded_length' => strlen($encodedMessage),
+            ],
+        );
+    }
+
+    /**
+     * Generate a multi-product WhatsApp Click-to-Chat URL from a server-revalidated CartSummary.
+     */
+    public function generateForCart(
+        CartSummary $summary,
+        ?string $customerName = null,
+        bool $allowPending = true,
+        bool $allowConditional = true,
+    ): WhatsAppLinkResult {
+        $context = 'order';
+        $rawPhone = config('whatsapp.business_number');
+        $normalizedPhone = $this->phoneNormalizer->normalize(is_string($rawPhone) ? $rawPhone : null);
+
+        if ($normalizedPhone === null) {
+            return new WhatsAppLinkResult(
+                isSuccess: false,
+                context: $context,
+                errors: ['Nomor WhatsApp resmi toko belum dikonfigurasi atau formatnya tidak valid.'],
+            );
+        }
+
+        if ($summary->hasStaleItems()) {
+            return new WhatsAppLinkResult(
+                isSuccess: false,
+                context: $context,
+                normalizedPhone: $normalizedPhone,
+                errors: ['Beberapa produk di keranjang tidak lagi tersedia. Hapus item yang tidak tersedia sebelum checkout.'],
+            );
+        }
+
+        if ($summary->eligibleItems === []) {
+            return new WhatsAppLinkResult(
+                isSuccess: false,
+                context: $context,
+                normalizedPhone: $normalizedPhone,
+                errors: ['Keranjang belanja masih kosong.'],
+            );
+        }
+
+        $runtimeValues = [
+            'business_name' => (string) config('whatsapp.business_name', 'Dapoer Malika Banyuwangi'),
+        ];
+
+        if ($customerName !== null) {
+            $sanitizedName = $this->sanitizeCustomerName($customerName);
+            if ($sanitizedName === null) {
+                return new WhatsAppLinkResult(
+                    isSuccess: false,
+                    context: $context,
+                    normalizedPhone: $normalizedPhone,
+                    errors: ['Nama pemesan melebihi batas maksimal ' . self::MAX_CUSTOMER_NAME_LENGTH . ' karakter.'],
+                );
+            }
+
+            if ($sanitizedName !== '') {
+                $runtimeValues['customer_name'] = $sanitizedName;
+            }
+        }
+
+        $itemLines = [];
+        foreach ($summary->eligibleItems as $item) {
+            $itemLines[] = sprintf(
+                '- %dx %s (%s) = %s',
+                $item->quantity,
+                $item->name,
+                $item->unitPriceFormatted(),
+                $item->lineTotalFormatted(),
+            );
+        }
+
+        $firstItem = $summary->eligibleItems[0];
+        $itemCount = count($summary->eligibleItems);
+
+        $runtimeValues['order_items'] = implode("\n", $itemLines);
+        $runtimeValues['order_total'] = $summary->subtotalFormatted();
+        $runtimeValues['product_name'] = $itemCount === 1
+            ? $firstItem->name
+            : "{$firstItem->name} (+" . ($itemCount - 1) . ' menu lainnya)';
+        $runtimeValues['product_price'] = $itemCount === 1
+            ? $firstItem->unitPriceFormatted()
+            : $summary->subtotalFormatted();
+        $runtimeValues['quantity'] = $summary->totalQuantity;
+
+        $trustedSources = [
+            'order_items' => 'server_computed',
+            'order_total' => 'server_computed',
+            'product_name' => 'database_product',
+            'product_price' => 'database_product',
+        ];
+
+        $renderResult = $this->lifecycleService->renderActive(
+            contextKey: $context,
+            runtimeValues: $runtimeValues,
+            trustedSources: $trustedSources,
+            allowPending: $allowPending,
+            allowConditional: $allowConditional,
+        );
+
+        if (! $renderResult->isSuccess || $renderResult->renderedText === null) {
+            return new WhatsAppLinkResult(
+                isSuccess: false,
+                context: $context,
+                normalizedPhone: $normalizedPhone,
+                errors: $renderResult->errors,
+            );
+        }
+
+        $encodedMessage = rawurlencode($renderResult->renderedText);
+        $url = "https://wa.me/{$normalizedPhone}?text={$encodedMessage}";
+
+        return new WhatsAppLinkResult(
+            isSuccess: true,
+            context: $context,
+            url: $url,
+            plainText: $renderResult->renderedText,
+            normalizedPhone: $normalizedPhone,
+            metadata: [
+                'encoded_length' => strlen($encodedMessage),
+                'item_count' => $itemCount,
+                'total_quantity' => $summary->totalQuantity,
             ],
         );
     }

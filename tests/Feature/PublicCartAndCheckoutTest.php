@@ -1,0 +1,209 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\WhatsAppTemplate;
+use App\Models\WhatsAppTemplateContext;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+class PublicCartAndCheckoutTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_no_cart_or_order_database_tables_exist(): void
+    {
+        $this->assertFalse(Schema::hasTable('carts'));
+        $this->assertFalse(Schema::hasTable('cart_items'));
+        $this->assertFalse(Schema::hasTable('orders'));
+        $this->assertFalse(Schema::hasTable('order_items'));
+    }
+
+    public function test_cart_merges_duplicate_product_quantities_and_updates_totals_from_db(): void
+    {
+        $this->withoutVite();
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'Pecel Pitik',
+            'price' => 30000,
+            'is_published' => true,
+            'is_available' => true,
+        ]);
+
+        $this->post(route('cart.items.store'), [
+            'product_id' => $product->id,
+            'quantity' => 2,
+        ])->assertRedirect();
+
+        $this->post(route('cart.items.store'), [
+            'product_id' => $product->id,
+            'quantity' => 3,
+        ])->assertRedirect();
+
+        $this->assertSame([
+            $product->id => 5,
+        ], session('dapoer_cart.items'));
+
+        // Simulate price change in DB after item was added to session
+        $product->update(['price' => 35000]);
+
+        $cartResponse = $this->get(route('cart.index'));
+        $cartResponse->assertOk();
+        $cartResponse->assertSee('Pecel Pitik');
+        $cartResponse->assertSee('Rp 35.000');
+        $cartResponse->assertSee('Rp 175.000');
+    }
+
+    public function test_cart_revalidates_stale_items_and_blocks_checkout_until_removed(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', '6281234567890');
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $productA = Product::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'Sego Cawuk',
+            'price' => 20000,
+            'is_published' => true,
+            'is_available' => true,
+        ]);
+        $productB = Product::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'Botok Tawon',
+            'price' => 25000,
+            'is_published' => true,
+            'is_available' => true,
+        ]);
+
+        $this->post(route('cart.items.store'), ['product_id' => $productA->id, 'quantity' => 1]);
+        $this->post(route('cart.items.store'), ['product_id' => $productB->id, 'quantity' => 2]);
+
+        // Product B becomes unavailable
+        $productB->update(['is_available' => false]);
+
+        $cartResponse = $this->get(route('cart.index'));
+        $cartResponse->assertOk();
+        $cartResponse->assertSee('Stok produk ini sedang habis atau tidak tersedia.');
+        $cartResponse->assertSee('Rp 20.000');
+
+        // Checkout must be blocked while stale item remains
+        $this->post(route('cart.checkout'), ['customer_name' => 'Siti'])
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('cart_error');
+
+        // Removing stale item allows checkout to proceed
+        $this->delete(route('cart.items.destroy', $productB->id))
+            ->assertRedirect(route('cart.index'));
+
+        $this->assertSame([$productA->id => 1], session('dapoer_cart.items'));
+    }
+
+    public function test_multi_product_whatsapp_checkout_renders_safe_template_and_preserves_cart(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', '6281234567890');
+
+        $orderContext = WhatsAppTemplateContext::factory()->create(['context_key' => 'order']);
+        WhatsAppTemplate::factory()->active()->for($orderContext, 'context')->create([
+            'body' => "Halo {{business_name}}, saya {{customer_name}} mau pesan:\n{{order_items}}\nTotal: {{order_total}}",
+        ]);
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $product1 = Product::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'Ayam Kesrut',
+            'price' => 40000,
+            'is_published' => true,
+            'is_available' => true,
+        ]);
+        $product2 = Product::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'Kopi Osing',
+            'price' => 15000,
+            'is_published' => true,
+            'is_available' => true,
+        ]);
+
+        $this->post(route('cart.items.store'), ['product_id' => $product1->id, 'quantity' => 2]);
+        $this->post(route('cart.items.store'), ['product_id' => $product2->id, 'quantity' => 1]);
+
+        $response = $this->post(route('cart.checkout'), [
+            'customer_name' => "Budi\nSantoso",
+        ]);
+
+        $response->assertOk();
+        $response->assertSee('https://wa.me/6281234567890?text=', false);
+        $response->assertSee('2x Ayam Kesrut (Rp 40.000) = Rp 80.000');
+        $response->assertSee('1x Kopi Osing (Rp 15.000) = Rp 15.000');
+        $response->assertSee('Total: Rp 95.000');
+        $response->assertSee('Budi Santoso');
+
+        // ADR-009: Cart is preserved after WhatsApp handoff generation
+        $this->assertSame([
+            $product1->id => 2,
+            $product2->id => 1,
+        ], session('dapoer_cart.items'));
+    }
+
+    public function test_checkout_handles_unconfigured_whatsapp_number_safely(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', null);
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'price' => 20000,
+            'is_published' => true,
+            'is_available' => true,
+        ]);
+
+        $this->post(route('cart.items.store'), ['product_id' => $product->id, 'quantity' => 1]);
+
+        $cartResponse = $this->get(route('cart.index'));
+        $cartResponse->assertOk();
+        $cartResponse->assertSee('Nomor WhatsApp Resmi Belum Dikonfigurasi');
+
+        $this->post(route('cart.checkout'))
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('cart_error');
+    }
+
+    public function test_cart_rejects_unavailable_or_unpublished_products_and_supports_update_and_clear(): void
+    {
+        $this->withoutVite();
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $draft = Product::factory()->create([
+            'category_id' => $category->id,
+            'is_published' => false,
+            'is_available' => true,
+        ]);
+        $active = Product::factory()->create([
+            'category_id' => $category->id,
+            'price' => 10000,
+            'is_published' => true,
+            'is_available' => true,
+        ]);
+
+        $this->post(route('cart.items.store'), ['product_id' => $draft->id, 'quantity' => 1])
+            ->assertRedirect()
+            ->assertSessionHas('cart_error');
+
+        $this->assertNull(session('dapoer_cart.items'));
+
+        $this->post(route('cart.items.store'), ['product_id' => $active->id, 'quantity' => 1]);
+        $this->patch(route('cart.items.update', $active->id), ['quantity' => 4])
+            ->assertRedirect(route('cart.index'));
+        $this->assertSame([$active->id => 4], session('dapoer_cart.items'));
+
+        $this->delete(route('cart.clear'))->assertRedirect(route('cart.index'));
+        $this->assertNull(session('dapoer_cart.items'));
+    }
+}

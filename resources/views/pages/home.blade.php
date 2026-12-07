@@ -32,7 +32,7 @@
                 </p>
 
                 <div class="mt-9 flex flex-col gap-3 sm:flex-row">
-                    <a href="#produk" class="inline-flex min-h-12 items-center justify-center rounded-lg bg-sambal px-7 text-base font-semibold text-white transition-colors hover:bg-sambal-dark">
+                    <a href="{{ route('catalog.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg bg-sambal px-7 text-base font-semibold text-white transition-colors hover:bg-sambal-dark">
                         Lihat katalog
                     </a>
                     <a href="#cara-pesan" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-kertas/40 px-7 text-base font-semibold text-kertas transition-colors hover:border-kertas hover:bg-kertas/10">

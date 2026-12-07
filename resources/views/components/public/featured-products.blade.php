@@ -101,6 +101,12 @@
                     </li>
                 @endforeach
             </ul>
+
+            <div class="mt-10 flex justify-center">
+                <a href="{{ route('catalog.index') }}" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-tinta px-7 text-sm font-semibold text-tinta transition-colors hover:bg-tinta hover:text-kertas">
+                    Lihat semua menu di katalog
+                </a>
+            </div>
         @endif
     </div>
 </section>

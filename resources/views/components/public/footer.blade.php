@@ -10,10 +10,11 @@
 
             <nav aria-label="Navigasi Footer" class="md:col-span-5 md:justify-self-end">
                 <ul class="flex flex-wrap gap-x-7 gap-y-1 text-sm font-medium text-kertas/85">
-                    <li><a href="#produk" class="inline-flex min-h-11 items-center transition-colors hover:text-kunyit">Katalog</a></li>
-                    <li><a href="#cara-pesan" class="inline-flex min-h-11 items-center transition-colors hover:text-kunyit">Cara pesan</a></li>
-                    <li><a href="#tentang" class="inline-flex min-h-11 items-center transition-colors hover:text-kunyit">Tentang</a></li>
-                    <li><a href="#kontak" class="inline-flex min-h-11 items-center transition-colors hover:text-kunyit">Kontak</a></li>
+                    <li><a href="{{ route('catalog.index') }}" class="inline-flex min-h-11 items-center transition-colors hover:text-kunyit">Katalog</a></li>
+                    <li><a href="{{ route('cart.index') }}" class="inline-flex min-h-11 items-center transition-colors hover:text-kunyit">Keranjang</a></li>
+                    <li><a href="{{ route('home') }}#cara-pesan" class="inline-flex min-h-11 items-center transition-colors hover:text-kunyit">Cara pesan</a></li>
+                    <li><a href="{{ route('home') }}#tentang" class="inline-flex min-h-11 items-center transition-colors hover:text-kunyit">Tentang</a></li>
+                    <li><a href="{{ route('home') }}#kontak" class="inline-flex min-h-11 items-center transition-colors hover:text-kunyit">Kontak</a></li>
                 </ul>
             </nav>
         </div>

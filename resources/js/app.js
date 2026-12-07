@@ -29,3 +29,30 @@ if (toggle && menu) {
         }
     });
 }
+
+const mainProductImage = document.getElementById('product-main-image');
+const galleryThumbs = document.querySelectorAll('[data-gallery-thumb]');
+
+if (mainProductImage && galleryThumbs.length > 0) {
+    galleryThumbs.forEach((button) => {
+        button.addEventListener('click', () => {
+            const nextSrc = button.getAttribute('data-image-src');
+            const nextAlt = button.getAttribute('data-image-alt');
+
+            if (nextSrc) {
+                mainProductImage.setAttribute('src', nextSrc);
+            }
+            if (nextAlt) {
+                mainProductImage.setAttribute('alt', nextAlt);
+            }
+
+            galleryThumbs.forEach((item) => {
+                item.classList.remove('border-sambal');
+                item.classList.add('border-garis');
+            });
+
+            button.classList.remove('border-garis');
+            button.classList.add('border-sambal');
+        });
+    });
+}

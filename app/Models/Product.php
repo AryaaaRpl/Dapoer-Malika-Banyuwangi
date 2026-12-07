@@ -4,12 +4,14 @@ namespace App\Models;
 
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Note: `active_slug` is a database-generated virtual column (read-only)
@@ -82,5 +84,46 @@ class Product extends Model
     {
         return $this->hasOne(ProductImage::class, 'product_id', 'id')
             ->where('is_primary', true);
+    }
+
+    /**
+     * Canonical public visibility predicate (ADR-009, ADR-010, ADR-011).
+     *
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
+     */
+    public function scopePubliclyVisible(Builder $query): Builder
+    {
+        return $query
+            ->where('is_published', true)
+            ->where('is_available', true)
+            ->whereNull('archived_at')
+            ->whereNull('deleted_at')
+            ->whereHas('category', static fn (Builder $q): Builder => $q->where('is_active', true));
+    }
+
+    public function isPubliclyVisible(): bool
+    {
+        return $this->is_published
+            && $this->is_available
+            && $this->archived_at === null
+            && $this->deleted_at === null
+            && $this->price > 0
+            && ($this->category?->is_active === true);
+    }
+
+    public function resolvePrimaryImageUrl(): ?string
+    {
+        $image = $this->relationLoaded('primaryImage')
+            ? ($this->primaryImage ?? ($this->relationLoaded('images') ? $this->images->first() : null))
+            : ($this->relationLoaded('images') ? $this->images->first() : null);
+
+        if ($image === null || $image->path === '') {
+            return null;
+        }
+
+        return $image->disk === 'public'
+            ? '/storage/' . ltrim($image->path, '/')
+            : Storage::disk($image->disk)->url($image->path);
     }
 }

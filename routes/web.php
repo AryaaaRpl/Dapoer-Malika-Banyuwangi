@@ -5,12 +5,26 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
+use App\Http\Controllers\Public\CartController;
+use App\Http\Controllers\Public\CatalogController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\SitemapController;
 use App\Http\Middleware\EnsureAdminAuthorized;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/products', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/products/{slug}', [CatalogController::class, 'show'])->name('products.show');
+
+Route::prefix('cart')->name('cart.')->group(function (): void {
+    Route::get('/', [CartController::class, 'index'])->name('index');
+    Route::post('/items', [CartController::class, 'store'])->name('items.store');
+    Route::patch('/items/{product}', [CartController::class, 'update'])->name('items.update');
+    Route::delete('/items/{product}', [CartController::class, 'destroy'])->name('items.destroy');
+    Route::delete('/', [CartController::class, 'clear'])->name('clear');
+    Route::post('/checkout', [CartController::class, 'checkout'])->name('checkout');
+});
+
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::prefix('admin')->name('admin.')->group(function (): void {

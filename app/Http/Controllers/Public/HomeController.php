@@ -42,12 +42,7 @@ class HomeController extends Controller
                 return [];
             }
 
-            $baseQuery = Product::query()
-                ->where('is_published', true)
-                ->where('is_available', true)
-                ->whereNull('archived_at')
-                ->whereNull('deleted_at')
-                ->whereHas('category', static fn ($q) => $q->where('is_active', true));
+            $baseQuery = Product::query()->publiclyVisible();
 
             $featuredQuery = (clone $baseQuery)->where('is_featured', true);
 
@@ -91,7 +86,7 @@ class HomeController extends Controller
                         'image_alt' => $image?->alt_text ?? $product->name,
                         'image_width' => $image?->width ?? 800,
                         'image_height' => $image?->height ?? 600,
-                        'detail_url' => null,
+                        'detail_url' => route('products.show', $product->slug),
                     ];
                 })
                 ->all();
