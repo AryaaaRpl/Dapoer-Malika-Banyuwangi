@@ -25,7 +25,7 @@
 
 @section('content')
     @push('head')
-        <script type="application/ld+json">{!! json_encode($schemaData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        <x-public.json-ld :data="$schemaData" />
     @endpush
 
     <section class="bg-kertas py-8 sm:py-12">

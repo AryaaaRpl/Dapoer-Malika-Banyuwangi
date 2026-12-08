@@ -47,4 +47,22 @@ class PublicLandingPageTest extends TestCase
         $response->assertOk();
         $response->assertSee('https://wa.me/6281234567890?text=Halo%20Dapoer%20Malika%20Banyuwangi', false);
     }
+
+    public function test_landing_page_json_ld_escapes_script_breakout_and_remains_valid_json(): void
+    {
+        $this->withoutVite();
+        $hostileName = 'Dapoer </script><script>alert(1)</script> & "Malika" \'Banyuwangi\'';
+        Config::set('whatsapp.business_name', $hostileName);
+
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $response->assertDontSee('</script><script>alert(1)</script>', false);
+
+        preg_match('/<script type="application\/ld\+json">(.*?)<\/script>/s', $response->getContent(), $matches);
+        $this->assertArrayHasKey(1, $matches);
+
+        $decoded = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame($hostileName, $decoded['name']);
+    }
 }

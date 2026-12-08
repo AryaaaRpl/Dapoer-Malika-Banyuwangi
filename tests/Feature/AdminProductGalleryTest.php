@@ -258,4 +258,50 @@ class AdminProductGalleryTest extends TestCase
         $this->assertDatabaseMissing('failed_image_deletions', ['path' => $referencedImage->path]);
         $this->assertDatabaseHas('failed_image_deletions', ['path' => '../.env']);
     }
+
+    public function test_repeated_physical_deletion_failure_atomically_increments_existing_record(): void
+    {
+        Storage::fake('public');
+        $this->withoutVite();
+        $this->actingAsLocalDevAdmin();
+
+        $product = Product::factory()->create();
+        $path = 'products/atomic-retry.webp';
+        $originalCreatedAt = now()->subHour();
+
+        \Illuminate\Support\Facades\DB::table('failed_image_deletions')->insert([
+            'disk' => 'public',
+            'path' => $path,
+            'attempts' => 2,
+            'last_error' => 'Initial failure',
+            'last_attempted_at' => $originalCreatedAt,
+            'created_at' => $originalCreatedAt,
+            'updated_at' => $originalCreatedAt,
+        ]);
+
+        Storage::disk('public')->put($path, 'orphan-bytes');
+        $image = ProductImage::factory()->for($product, 'product')->create([
+            'disk' => 'public',
+            'path' => $path,
+        ]);
+
+        $failingDisk = \Mockery::mock(FilesystemAdapter::class);
+        $failingDisk->shouldReceive('exists')->with($path)->andReturn(true);
+        $failingDisk->shouldReceive('delete')->with($path)->andThrow(new \RuntimeException('Second failure'));
+
+        Storage::set('public', $failingDisk);
+
+        $this->delete(route('admin.products.images.destroy', [$product, $image]))
+            ->assertSessionHasNoErrors();
+
+        $records = FailedImageDeletion::query()
+            ->where('disk', 'public')
+            ->where('path', $path)
+            ->get();
+
+        $this->assertCount(1, $records);
+        $this->assertSame(3, $records->first()->attempts);
+        $this->assertSame('Second failure', $records->first()->last_error);
+        $this->assertSame($originalCreatedAt->timestamp, $records->first()->created_at->timestamp);
+    }
 }

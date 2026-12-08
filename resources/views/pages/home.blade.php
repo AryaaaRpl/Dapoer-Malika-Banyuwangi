@@ -17,7 +17,7 @@
 
 @section('content')
     @push('head')
-        <script type="application/ld+json">{!! json_encode($schemaData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        <x-public.json-ld :data="$schemaData" />
     @endpush
 
     {{-- 1. HERO: headline + a "nota" (POS receipt) that summarises how ordering works. No invented food photos. --}}

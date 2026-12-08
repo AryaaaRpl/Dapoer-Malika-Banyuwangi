@@ -294,27 +294,27 @@ class ProductImageService
     private function recordFailedDeletion(string $disk, string $path, string $errorMessage): void
     {
         try {
-            $existing = FailedImageDeletion::query()
-                ->where('disk', $disk)
-                ->where('path', $path)
-                ->first();
-
-            if ($existing !== null) {
-                $existing->attempts = $existing->attempts + 1;
-                $existing->last_error = $errorMessage;
-                $existing->last_attempted_at = now();
-                $existing->save();
-
-                return;
-            }
-
-            FailedImageDeletion::create([
+            $now = now();
+            $inserted = FailedImageDeletion::query()->insertOrIgnore([
                 'disk' => $disk,
                 'path' => $path,
                 'attempts' => 1,
                 'last_error' => $errorMessage,
-                'last_attempted_at' => now(),
+                'last_attempted_at' => $now,
+                'created_at' => $now,
+                'updated_at' => $now,
             ]);
+
+            if ($inserted === 0) {
+                FailedImageDeletion::query()
+                    ->where('disk', $disk)
+                    ->where('path', $path)
+                    ->increment('attempts', 1, [
+                        'last_error' => $errorMessage,
+                        'last_attempted_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+            }
         } catch (Throwable $recordException) {
             Log::critical('Failed to persist failed_image_deletions record.', [
                 'disk' => $disk,

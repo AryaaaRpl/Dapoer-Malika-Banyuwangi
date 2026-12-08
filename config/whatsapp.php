@@ -17,4 +17,16 @@ return [
     |--------------------------------------------------------------------------
     */
     'business_name' => env('WHATSAPP_BUSINESS_NAME', env('APP_NAME', 'Dapoer Malika Banyuwangi')),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Maximum Generated WhatsApp Click-to-Chat URL Length (bytes)
+    |--------------------------------------------------------------------------
+    |
+    | Conservative application-level safety bound (2048 bytes) to keep
+    | `https://wa.me/{phone}?text={encoded}` URLs within common browser,
+    | proxy, and mobile deep-link limits without silent truncation.
+    |
+    */
+    'max_url_length' => (int) env('WHATSAPP_MAX_URL_LENGTH', 2048),
 ];

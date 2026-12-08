@@ -214,4 +214,34 @@ class PublicCatalogTest extends TestCase
         $sitemapResponse->assertSee(route('catalog.index'), false);
         $sitemapResponse->assertSee(route('products.show', $featured->slug), false);
     }
+
+    public function test_product_detail_json_ld_escapes_hostile_script_breakout_and_remains_parseable(): void
+    {
+        $this->withoutVite();
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $hostileProductName = 'Ayam </script><script>alert("xss")</script> & \'Rempah\'';
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'name' => $hostileProductName,
+            'slug' => 'ayam-rempah-safe',
+            'description' => 'Deskripsi </script><img src=x onerror=alert(1)> lezat.',
+            'price' => 45000,
+            'is_published' => true,
+            'is_available' => true,
+        ]);
+
+        $response = $this->get(route('products.show', $product->slug));
+
+        $response->assertOk();
+        $response->assertDontSee('</script><script>alert("xss")</script>', false);
+
+        preg_match('/<script type="application\/ld\+json">(.*?)<\/script>/s', $response->getContent(), $matches);
+        $this->assertArrayHasKey(1, $matches);
+
+        $decoded = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame('Product', $decoded['@type']);
+        $this->assertSame($hostileProductName, $decoded['name']);
+        $this->assertSame(45000, $decoded['offers']['price']);
+    }
 }

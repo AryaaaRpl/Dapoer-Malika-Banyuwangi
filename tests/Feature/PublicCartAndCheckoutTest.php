@@ -206,4 +206,119 @@ class PublicCartAndCheckoutTest extends TestCase
         $this->delete(route('cart.clear'))->assertRedirect(route('cart.index'));
         $this->assertNull(session('dapoer_cart.items'));
     }
+
+    public function test_single_product_cart_works_with_legacy_single_item_order_template(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', '6281234567890');
+
+        $orderContext = WhatsAppTemplateContext::factory()->create(['context_key' => 'order']);
+        WhatsAppTemplate::factory()->active()->for($orderContext, 'context')->create([
+            'body' => 'Halo {{business_name}}, pesan {{quantity}}x {{product_name}} ({{product_price}}). Total: {{order_total}}',
+        ]);
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'Sego Tempong',
+            'price' => 25000,
+            'is_published' => true,
+            'is_available' => true,
+        ]);
+
+        $this->post(route('cart.items.store'), ['product_id' => $product->id, 'quantity' => 2]);
+
+        $response = $this->post(route('cart.checkout'));
+
+        $response->assertOk();
+        $response->assertSee('https://wa.me/6281234567890?text=', false);
+        $response->assertSee('pesan 2x Sego Tempong (Rp 25.000). Total: Rp 50.000');
+    }
+
+    public function test_multi_product_cart_rejects_incompatible_legacy_template_and_preserves_cart(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', '6281234567890');
+
+        $orderContext = WhatsAppTemplateContext::factory()->create(['context_key' => 'order']);
+        WhatsAppTemplate::factory()->active()->for($orderContext, 'context')->create([
+            'body' => 'Halo {{business_name}}, pesan {{quantity}}x {{product_name}}. Total: {{order_total}}',
+        ]);
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $product1 = Product::factory()->create(['category_id' => $category->id, 'price' => 20000, 'is_published' => true, 'is_available' => true]);
+        $product2 = Product::factory()->create(['category_id' => $category->id, 'price' => 15000, 'is_published' => true, 'is_available' => true]);
+
+        $this->post(route('cart.items.store'), ['product_id' => $product1->id, 'quantity' => 1]);
+        $this->post(route('cart.items.store'), ['product_id' => $product2->id, 'quantity' => 2]);
+
+        $this->post(route('cart.checkout'))
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('cart_error');
+
+        $this->assertSame([
+            $product1->id => 1,
+            $product2->id => 2,
+        ], session('dapoer_cart.items'));
+    }
+
+    public function test_checkout_rejects_missing_active_order_template_and_preserves_cart(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', '6281234567890');
+        WhatsAppTemplateContext::factory()->create(['context_key' => 'order']);
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $product = Product::factory()->create(['category_id' => $category->id, 'price' => 20000, 'is_published' => true, 'is_available' => true]);
+
+        $this->post(route('cart.items.store'), ['product_id' => $product->id, 'quantity' => 1]);
+
+        $this->post(route('cart.checkout'))
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('cart_error');
+
+        $this->assertSame([$product->id => 1], session('dapoer_cart.items'));
+    }
+
+    public function test_whatsapp_url_length_boundary_at_below_and_above_limit_with_unicode(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', '6281234567890');
+        Config::set('whatsapp.business_name', 'Dapoer Malika Banyuwangi');
+
+        $orderContext = WhatsAppTemplateContext::factory()->create(['context_key' => 'order']);
+        WhatsAppTemplate::factory()->active()->for($orderContext, 'context')->create([
+            'body' => "Halo {{business_name}}\n{{order_items}}\nTotal: {{order_total}}",
+        ]);
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'Sambal Tempong Pedas 🌶️',
+            'price' => 25000,
+            'is_published' => true,
+            'is_available' => true,
+        ]);
+
+        $this->post(route('cart.items.store'), ['product_id' => $product->id, 'quantity' => 1]);
+
+        $expectedText = "Halo Dapoer Malika Banyuwangi\n- 1x Sambal Tempong Pedas 🌶️ (Rp 25.000) = Rp 25.000\nTotal: Rp 25.000";
+        $exactUrlLength = strlen('https://wa.me/6281234567890?text=' . rawurlencode($expectedText));
+
+        // Below limit -> succeeds
+        Config::set('whatsapp.max_url_length', $exactUrlLength + 10);
+        $this->post(route('cart.checkout'))->assertOk();
+
+        // At exact limit -> succeeds
+        Config::set('whatsapp.max_url_length', $exactUrlLength);
+        $this->post(route('cart.checkout'))->assertOk();
+
+        // Above limit (exactLength - 1) -> rejected cleanly & cart preserved
+        Config::set('whatsapp.max_url_length', $exactUrlLength - 1);
+        $this->post(route('cart.checkout'))
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('cart_error');
+
+        $this->assertSame([$product->id => 1], session('dapoer_cart.items'));
+    }
 }

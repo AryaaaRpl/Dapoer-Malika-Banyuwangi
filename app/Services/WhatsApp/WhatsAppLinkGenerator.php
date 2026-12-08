@@ -21,6 +21,7 @@ final class WhatsAppLinkGenerator
         private readonly TemplateLifecycleService $lifecycleService,
         private readonly WhatsAppPhoneNormalizer $phoneNormalizer,
         private readonly WhatsAppProductProviderInterface $productProvider = new NullWhatsAppProductProvider(),
+        private readonly ?TemplateValidator $validator = null,
     ) {}
 
     public function generate(
@@ -92,18 +93,10 @@ final class WhatsAppLinkGenerator
             );
         }
 
-        $encodedMessage = rawurlencode($renderResult->renderedText);
-        $url = "https://wa.me/{$normalizedPhone}?text={$encodedMessage}";
-
-        return new WhatsAppLinkResult(
-            isSuccess: true,
+        return $this->buildValidatedUrlResult(
             context: $context,
-            url: $url,
-            plainText: $renderResult->renderedText,
             normalizedPhone: $normalizedPhone,
-            metadata: [
-                'encoded_length' => strlen($encodedMessage),
-            ],
+            renderedText: $renderResult->renderedText,
         );
     }
 
@@ -180,22 +173,58 @@ final class WhatsAppLinkGenerator
         $firstItem = $summary->eligibleItems[0];
         $itemCount = count($summary->eligibleItems);
 
+        if ($itemCount > 1) {
+            $activeResult = $this->lifecycleService->getActive($context);
+            if (! $activeResult->isSuccess || $activeResult->template === null) {
+                return new WhatsAppLinkResult(
+                    isSuccess: false,
+                    context: $context,
+                    normalizedPhone: $normalizedPhone,
+                    errors: $activeResult->errors,
+                );
+            }
+
+            $validation = $this->resolveValidator()->validate(
+                context: $context,
+                body: $activeResult->template->body,
+                allowPending: $allowPending,
+                allowConditional: $allowConditional,
+            );
+
+            if (! $validation->isValid) {
+                return new WhatsAppLinkResult(
+                    isSuccess: false,
+                    context: $context,
+                    normalizedPhone: $normalizedPhone,
+                    errors: $validation->errors,
+                );
+            }
+
+            if (! in_array('order_items', $validation->placeholders, true)) {
+                return new WhatsAppLinkResult(
+                    isSuccess: false,
+                    context: $context,
+                    normalizedPhone: $normalizedPhone,
+                    errors: ['Template pesan WhatsApp aktif belum mendukung pesanan multi-produk ({{order_items}}). Kurangi keranjang menjadi satu jenis menu atau perbarui template order.'],
+                );
+            }
+        }
+
         $runtimeValues['order_items'] = implode("\n", $itemLines);
         $runtimeValues['order_total'] = $summary->subtotalFormatted();
-        $runtimeValues['product_name'] = $itemCount === 1
-            ? $firstItem->name
-            : "{$firstItem->name} (+" . ($itemCount - 1) . ' menu lainnya)';
-        $runtimeValues['product_price'] = $itemCount === 1
-            ? $firstItem->unitPriceFormatted()
-            : $summary->subtotalFormatted();
-        $runtimeValues['quantity'] = $summary->totalQuantity;
 
         $trustedSources = [
             'order_items' => 'server_computed',
             'order_total' => 'server_computed',
-            'product_name' => 'database_product',
-            'product_price' => 'database_product',
         ];
+
+        if ($itemCount === 1) {
+            $runtimeValues['product_name'] = $firstItem->name;
+            $runtimeValues['product_price'] = $firstItem->unitPriceFormatted();
+            $runtimeValues['quantity'] = $firstItem->quantity;
+            $trustedSources['product_name'] = 'database_product';
+            $trustedSources['product_price'] = 'database_product';
+        }
 
         $renderResult = $this->lifecycleService->renderActive(
             contextKey: $context,
@@ -214,21 +243,62 @@ final class WhatsAppLinkGenerator
             );
         }
 
-        $encodedMessage = rawurlencode($renderResult->renderedText);
+        return $this->buildValidatedUrlResult(
+            context: $context,
+            normalizedPhone: $normalizedPhone,
+            renderedText: $renderResult->renderedText,
+            extraMetadata: [
+                'item_count' => $itemCount,
+                'total_quantity' => $summary->totalQuantity,
+            ],
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $extraMetadata
+     */
+    private function buildValidatedUrlResult(
+        string $context,
+        string $normalizedPhone,
+        string $renderedText,
+        array $extraMetadata = [],
+    ): WhatsAppLinkResult {
+        $encodedMessage = rawurlencode($renderedText);
         $url = "https://wa.me/{$normalizedPhone}?text={$encodedMessage}";
+        $urlLength = strlen($url);
+        $encodedLength = strlen($encodedMessage);
+        $maxUrlLength = (int) config('whatsapp.max_url_length', 2048);
+
+        if ($maxUrlLength > 0 && $urlLength > $maxUrlLength) {
+            return new WhatsAppLinkResult(
+                isSuccess: false,
+                context: $context,
+                normalizedPhone: $normalizedPhone,
+                errors: ["Panjang tautan WhatsApp ({$urlLength} karakter) melebihi batas maksimal aplikasi ({$maxUrlLength} karakter). Kurangi jumlah item atau persingkat pesan."],
+                metadata: array_merge([
+                    'encoded_length' => $encodedLength,
+                    'url_length' => $urlLength,
+                    'max_url_length' => $maxUrlLength,
+                ], $extraMetadata),
+            );
+        }
 
         return new WhatsAppLinkResult(
             isSuccess: true,
             context: $context,
             url: $url,
-            plainText: $renderResult->renderedText,
+            plainText: $renderedText,
             normalizedPhone: $normalizedPhone,
-            metadata: [
-                'encoded_length' => strlen($encodedMessage),
-                'item_count' => $itemCount,
-                'total_quantity' => $summary->totalQuantity,
-            ],
+            metadata: array_merge([
+                'encoded_length' => $encodedLength,
+                'url_length' => $urlLength,
+            ], $extraMetadata),
         );
+    }
+
+    private function resolveValidator(): TemplateValidator
+    {
+        return $this->validator ?? new TemplateValidator($this->registry);
     }
 
     /**
