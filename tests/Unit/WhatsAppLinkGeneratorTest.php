@@ -256,4 +256,20 @@ class WhatsAppLinkGeneratorTest extends TestCase
         $this->assertTrue($boundary->isSuccess);
         $this->assertNotNull($boundary->url);
     }
+
+    public function test_it_rejects_empty_rendered_message_and_never_returns_empty_whatsapp_url(): void
+    {
+        Config::set('whatsapp.business_number', '6281234567890');
+        $contactCtx = WhatsAppTemplateContext::factory()->create(['context_key' => 'general_contact']);
+        WhatsAppTemplate::factory()->active()->for($contactCtx, 'context')->create([
+            'body' => '{{customer_name}}',
+        ]);
+
+        $generator = new WhatsAppLinkGenerator($this->registry, $this->lifecycle, $this->normalizer);
+        $result = $generator->generate('general_contact', new WhatsAppCustomerInput(customerName: ''), allowPending: true);
+
+        $this->assertFalse($result->isSuccess);
+        $this->assertNull($result->url);
+        $this->assertSame(['Pesan WhatsApp tidak dapat dibuat karena hasil pesan kosong.'], $result->errors);
+    }
 }

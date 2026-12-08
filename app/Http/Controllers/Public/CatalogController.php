@@ -8,9 +8,11 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Services\WhatsApp\WhatsAppCustomerInput;
 use App\Services\WhatsApp\WhatsAppLinkGenerator;
+use App\Services\WhatsApp\WhatsAppSettingsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -67,8 +69,11 @@ class CatalogController extends Controller
         ]);
     }
 
-    public function show(string $slug, WhatsAppLinkGenerator $whatsAppLinkGenerator): View
-    {
+    public function show(
+        string $slug,
+        WhatsAppLinkGenerator $whatsAppLinkGenerator,
+        WhatsAppSettingsService $settingsService,
+    ): View {
         $product = Product::query()
             ->publiclyVisible()
             ->with(['category', 'primaryImage', 'images'])
@@ -104,20 +109,23 @@ class CatalogController extends Controller
             ->limit(3)
             ->get();
 
-        $inquiryUrl = $this->resolveInquiryUrl($whatsAppLinkGenerator, $product->id);
+        $inquiryUrl = $this->resolveInquiryUrl($whatsAppLinkGenerator, $settingsService, $product->id);
 
         return view('pages.public.product-detail', [
             'product' => $product,
             'images' => $images,
             'relatedProducts' => $relatedProducts,
             'inquiryUrl' => $inquiryUrl,
-            'whatsappConfigured' => ! empty(config('whatsapp.business_number')),
+            'whatsappConfigured' => $settingsService->isConfigured(),
         ]);
     }
 
-    private function resolveInquiryUrl(WhatsAppLinkGenerator $whatsAppLinkGenerator, int $productId): ?string
-    {
-        if (empty(config('whatsapp.business_number'))) {
+    private function resolveInquiryUrl(
+        WhatsAppLinkGenerator $whatsAppLinkGenerator,
+        WhatsAppSettingsService $settingsService,
+        int $productId,
+    ): ?string {
+        if (! $settingsService->isConfigured()) {
             return null;
         }
 
@@ -126,7 +134,8 @@ class CatalogController extends Controller
                 return null;
             }
 
-            foreach (['availability_inquiry', 'product_inquiry'] as $context) {
+            $attemptErrors = [];
+            foreach (['product_inquiry', 'availability_inquiry'] as $context) {
                 $result = $whatsAppLinkGenerator->generate(
                     context: $context,
                     input: new WhatsAppCustomerInput(productId: $productId),
@@ -137,10 +146,22 @@ class CatalogController extends Controller
                 if ($result->isSuccess && $result->url !== null) {
                     return $result->url;
                 }
+
+                $attemptErrors[$context] = $result->errors;
             }
 
+            Log::warning('Failed to generate product inquiry WhatsApp CTA URL.', [
+                'product_id' => $productId,
+                'errors' => $attemptErrors,
+            ]);
+
             return null;
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            Log::warning('Unexpected error generating product inquiry WhatsApp CTA URL.', [
+                'product_id' => $productId,
+                'error' => $exception->getMessage(),
+            ]);
+
             return null;
         }
     }

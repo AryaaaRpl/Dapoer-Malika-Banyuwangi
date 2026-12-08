@@ -22,7 +22,7 @@ class StoreCategoryRequest extends FormRequest
 
         $this->merge([
             'slug' => Str::slug($rawSlug),
-            'is_active' => $this->boolean('is_active', true),
+            'is_active' => $this->boolean('is_active'),
             'sort_order' => $this->input('sort_order', 0) ?? 0,
         ]);
     }

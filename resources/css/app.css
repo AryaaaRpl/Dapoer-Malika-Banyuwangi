@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './admin.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -33,6 +34,19 @@
 @layer base {
     html {
         scroll-padding-top: 5rem;
+    }
+
+    select {
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2344574B' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+        background-position: right 0.75rem center;
+        background-repeat: no-repeat;
+        background-size: 1rem 1rem;
+        padding-right: 2.25rem;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        line-height: 1.25rem;
     }
 
     :focus-visible {
@@ -110,12 +124,64 @@
     }
 }
 
+/*
+ * Hero showcase: initial load paints immediately at opacity 1 for optimal FCP/LCP;
+ * entrance animations run only after the user switches slides (`has-switched`).
+ */
+[data-hero-showcase].has-switched .hero-photo {
+    animation: hero-photo-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+[data-hero-showcase].has-switched .hero-name {
+    animation: hero-name-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.04s both;
+}
+
+[data-hero-showcase].has-switched .hero-rise {
+    animation: hero-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+}
+
+@keyframes hero-photo-in {
+    from {
+        opacity: 0;
+        clip-path: circle(0% at 50% 50%);
+        transform: scale(0.94);
+    }
+    to {
+        opacity: 1;
+        clip-path: circle(75% at 50% 50%);
+        transform: scale(1);
+    }
+}
+
+@keyframes hero-name-in {
+    from {
+        transform: translateY(105%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes hero-rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto !important;
     }
 
-    .nota {
+    .nota,
+    .hero-photo,
+    .hero-name,
+    .hero-rise {
         animation: none;
     }
 

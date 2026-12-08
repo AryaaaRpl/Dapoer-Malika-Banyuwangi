@@ -203,7 +203,9 @@ class ProductImageService
         $webpBinary = $this->convertToWebp($realPath, $mime);
         if ($webpBinary !== null) {
             $path = 'products/' . Str::uuid()->toString() . '.webp';
-            Storage::disk($disk)->put($path, $webpBinary);
+            if (! Storage::disk($disk)->put($path, $webpBinary)) {
+                throw new \RuntimeException("Gagal menyimpan berkas gambar ke disk [{$disk}].");
+            }
             $size = strlen($webpBinary);
 
             return [
@@ -225,7 +227,9 @@ class ProductImageService
             throw new DomainException('Gagal membaca konten gambar.');
         }
 
-        Storage::disk($disk)->put($path, $contents);
+        if (! Storage::disk($disk)->put($path, $contents)) {
+            throw new \RuntimeException("Gagal menyimpan berkas gambar ke disk [{$disk}].");
+        }
 
         return [
             'path' => $path,

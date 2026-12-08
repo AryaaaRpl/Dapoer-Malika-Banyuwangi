@@ -179,4 +179,84 @@ class AdminCategoryCrudTest extends TestCase
         $this->expectException(QueryException::class);
         $this->delete(route('admin.categories.destroy', $category));
     }
+
+    public function test_category_create_and_update_persist_checked_unchecked_and_omitted_is_active(): void
+    {
+        $this->withoutVite();
+        $this->actingAsLocalDevAdmin();
+
+        // Unchecked HTML form (hidden input sends '0')
+        $this->post(route('admin.categories.store'), [
+            'name' => 'Kategori Nonaktif Form',
+            'sort_order' => 1,
+            'is_active' => '0',
+        ])->assertRedirect(route('admin.categories.index'));
+
+        $this->assertFalse(
+            Category::query()->where('slug', 'kategori-nonaktif-form')->firstOrFail()->is_active,
+        );
+
+        // Omitted field (normal HTML checkbox without hidden input)
+        $this->post(route('admin.categories.store'), [
+            'name' => 'Kategori Omitted',
+            'sort_order' => 2,
+        ])->assertRedirect(route('admin.categories.index'));
+
+        $omitted = Category::query()->where('slug', 'kategori-omitted')->firstOrFail();
+        $this->assertFalse($omitted->is_active);
+
+        // Update to checked ('1')
+        $this->put(route('admin.categories.update', $omitted), [
+            'name' => 'Kategori Omitted',
+            'slug' => 'kategori-omitted',
+            'sort_order' => 2,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.categories.edit', $omitted));
+
+        $this->assertTrue($omitted->fresh()->is_active);
+
+        // Update to unchecked ('0')
+        $this->put(route('admin.categories.update', $omitted), [
+            'name' => 'Kategori Omitted',
+            'slug' => 'kategori-omitted',
+            'sort_order' => 2,
+            'is_active' => '0',
+        ])->assertRedirect(route('admin.categories.edit', $omitted));
+
+        $this->assertFalse($omitted->fresh()->is_active);
+    }
+
+    public function test_category_search_escapes_like_wildcards_and_handles_empty_search(): void
+    {
+        $this->withoutVite();
+        $this->actingAsLocalDevAdmin();
+
+        Category::factory()->create(['name' => 'Diskon 50% Spesial', 'slug' => 'diskon-50-spesial']);
+        Category::factory()->create(['name' => 'Menu_Utama', 'slug' => 'menu-utama']);
+        Category::factory()->create(['name' => 'Minuman Dingin', 'slug' => 'minuman-dingin']);
+
+        // Literal '%' must only match the category containing '%'
+        $this->get(route('admin.categories.index', ['q' => '50%']))
+            ->assertOk()
+            ->assertSee('Diskon 50% Spesial')
+            ->assertDontSee('Minuman Dingin');
+
+        // Literal '_' must only match 'Menu_Utama'
+        $this->get(route('admin.categories.index', ['q' => 'Menu_']))
+            ->assertOk()
+            ->assertSee('Menu_Utama')
+            ->assertDontSee('Minuman Dingin');
+
+        // '%' alone must not match all rows as a wildcard
+        $this->get(route('admin.categories.index', ['q' => '%']))
+            ->assertOk()
+            ->assertSee('Diskon 50% Spesial')
+            ->assertDontSee('Minuman Dingin');
+
+        // Empty search returns all
+        $this->get(route('admin.categories.index', ['q' => '']))
+            ->assertOk()
+            ->assertSee('Diskon 50% Spesial')
+            ->assertSee('Minuman Dingin');
+    }
 }

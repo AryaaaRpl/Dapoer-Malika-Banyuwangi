@@ -108,7 +108,7 @@ class Product extends Model
             && $this->is_available
             && $this->archived_at === null
             && $this->deleted_at === null
-            && $this->price > 0
+            && $this->price >= 0
             && ($this->category?->is_active === true);
     }
 

@@ -99,7 +99,12 @@ final class TemplateRenderer
             }
 
             if (! array_key_exists($placeholder, $runtimeValues) || $runtimeValues[$placeholder] === null) {
-                $errors[] = "Missing runtime value for placeholder [{{{$placeholder}}}].";
+                if ($definition->required) {
+                    $errors[] = "Missing runtime value for placeholder [{{{$placeholder}}}].";
+                    continue;
+                }
+
+                $replacements['{{' . $placeholder . '}}'] = '';
                 continue;
             }
 
@@ -112,7 +117,12 @@ final class TemplateRenderer
             }
 
             if (trim($converted) === '') {
-                $errors[] = "Runtime value for placeholder [{{{$placeholder}}}] cannot be empty.";
+                if ($definition->required) {
+                    $errors[] = "Runtime value for placeholder [{{{$placeholder}}}] cannot be empty.";
+                    continue;
+                }
+
+                $replacements['{{' . $placeholder . '}}'] = '';
                 continue;
             }
 
@@ -129,6 +139,9 @@ final class TemplateRenderer
 
         $normalizedBody = str_replace(["\r\n", "\r"], "\n", $body);
         $rendered = strtr($normalizedBody, $replacements);
+        $rendered = preg_replace('/[ \t]+\n/', "\n", $rendered) ?? $rendered;
+        $rendered = preg_replace('/\n{3,}/', "\n\n", $rendered) ?? $rendered;
+        $rendered = trim($rendered);
 
         return new TemplateRenderResult(
             isSuccess: true,

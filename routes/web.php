@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
+use App\Http\Controllers\Admin\WhatsAppSettingsController;
+use App\Http\Controllers\Admin\WhatsAppTemplateController;
 use App\Http\Controllers\Public\CartController;
 use App\Http\Controllers\Public\CatalogController;
 use App\Http\Controllers\Public\HomeController;
@@ -38,6 +40,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
         Route::middleware(EnsureAdminAuthorized::class)->group(function (): void {
             Route::get('/', DashboardController::class)->name('dashboard');
+            Route::get('/preview-public', [DashboardController::class, 'enterPublicPreview'])->name('preview-public');
 
             // Categories
             Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
@@ -77,6 +80,32 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->name('products.images.reorder');
             Route::delete('/products/{product}/images/{image}', [ProductImageController::class, 'destroy'])
                 ->name('products.images.destroy');
+
+            // WhatsApp Template Management (FR-007 - FR-011)
+            Route::get('/whatsapp-templates', [WhatsAppTemplateController::class, 'index'])
+                ->name('whatsapp-templates.index');
+            Route::get('/whatsapp-templates/create', [WhatsAppTemplateController::class, 'create'])
+                ->name('whatsapp-templates.create');
+            Route::post('/whatsapp-templates', [WhatsAppTemplateController::class, 'store'])
+                ->name('whatsapp-templates.store');
+            Route::post('/whatsapp-templates/preview', [WhatsAppTemplateController::class, 'preview'])
+                ->name('whatsapp-templates.preview');
+            Route::get('/whatsapp-templates/{template}/edit', [WhatsAppTemplateController::class, 'edit'])
+                ->name('whatsapp-templates.edit');
+            Route::put('/whatsapp-templates/{template}', [WhatsAppTemplateController::class, 'update'])
+                ->name('whatsapp-templates.update');
+            Route::patch('/whatsapp-templates/{template}/activate', [WhatsAppTemplateController::class, 'activate'])
+                ->name('whatsapp-templates.activate');
+            Route::delete('/whatsapp-templates/{template}', [WhatsAppTemplateController::class, 'destroy'])
+                ->name('whatsapp-templates.destroy');
+
+            // WhatsApp Settings (FR-018)
+            Route::get('/whatsapp-settings', [WhatsAppSettingsController::class, 'index'])
+                ->name('whatsapp-settings.index');
+            Route::put('/whatsapp-settings', [WhatsAppSettingsController::class, 'update'])
+                ->name('whatsapp-settings.update');
+            Route::post('/whatsapp-settings/validate', [WhatsAppSettingsController::class, 'validateNumber'])
+                ->name('whatsapp-settings.validate');
         });
     });
 });

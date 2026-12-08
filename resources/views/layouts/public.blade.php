@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'Dapoer Malika Banyuwangi' }}</title>
-    <meta name="description" content="{{ $description ?? 'Etalase resmi Dapoer Malika Banyuwangi. Jelajahi katalog produk dan informasi pemesanan melalui WhatsApp.' }}">
+    <meta name="description" content="{{ $description ?? 'Katalog Dapoer Malika Banyuwangi. Jelajahi katalog produk dan informasi pemesanan melalui WhatsApp.' }}">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ $canonical ?? url()->current() }}">
 
@@ -13,7 +13,7 @@
     <meta property="og:locale" content="id_ID">
     <meta property="og:site_name" content="Dapoer Malika Banyuwangi">
     <meta property="og:title" content="{{ $title ?? 'Dapoer Malika Banyuwangi' }}">
-    <meta property="og:description" content="{{ $description ?? 'Etalase resmi Dapoer Malika Banyuwangi. Jelajahi katalog produk dan informasi pemesanan melalui WhatsApp.' }}">
+    <meta property="og:description" content="{{ $description ?? 'Katalog Dapoer Malika Banyuwangi. Jelajahi katalog produk dan informasi pemesanan melalui WhatsApp.' }}">
     <meta property="og:url" content="{{ $canonical ?? url()->current() }}">
 
     @stack('head')

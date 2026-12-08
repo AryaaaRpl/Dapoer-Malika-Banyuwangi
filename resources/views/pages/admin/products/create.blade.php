@@ -1,158 +1,148 @@
 @extends('layouts.admin')
 
 @section('title', 'Tambah Produk')
-@section('eyebrow', 'Katalog')
 @section('heading', 'Tambah Produk Baru (Draf)')
 
 @section('header-actions')
-    <a
-        href="{{ route('admin.products.index') }}"
-        class="inline-flex min-h-10 items-center justify-center rounded-md border border-garis bg-kertas px-4 text-xs font-semibold uppercase tracking-[0.12em] text-tinta hover:border-daun"
-    >
-        &larr; Kembali
-    </a>
+    <a href="{{ route('admin.products.index') }}" class="adm-btn adm-btn--quiet">&larr; Kembali</a>
 @endsection
 
 @section('content')
-    <section class="max-w-3xl rounded-lg border border-garis bg-white/80 p-6">
-        @if ($categories->isEmpty())
-            <div class="rounded-md border border-kunyit bg-kunyit/20 p-4 text-sm text-tinta">
-                Belum ada kategori. <a href="{{ route('admin.categories.create') }}" class="font-semibold underline">Buat kategori terlebih dahulu</a> sebelum menambah produk.
+    @if ($categories->isEmpty())
+        <div class="adm-note" style="max-width: 42rem;">
+            Belum ada kategori. <a href="{{ route('admin.categories.create') }}" class="adm-link">Buat kategori terlebih dahulu</a> sebelum menambah produk.
+        </div>
+    @else
+        <form method="POST" action="{{ route('admin.products.store') }}" class="adm-form adm-stack">
+            @csrf
+
+            <div>
+                <label for="category_id" class="adm-label">Kategori</label>
+                <select id="category_id" name="category_id" required class="adm-input">
+                    <option value="">Pilih kategori...</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" @selected((int) old('category_id') === $category->id)>
+                            {{ $category->name }}{{ $category->is_active ? '' : ' (Nonaktif)' }}
+                        </option>
+                    @endforeach
+                </select>
             </div>
-        @else
-            <form method="POST" action="{{ route('admin.products.store') }}" class="space-y-5">
-                @csrf
 
+            <div class="adm-grid-2">
                 <div>
-                    <label for="category_id" class="block text-xs font-semibold uppercase tracking-[0.14em] text-lumut">Kategori</label>
-                    <select
-                        id="category_id"
-                        name="category_id"
-                        required
-                        class="mt-1.5 block w-full rounded-md border border-garis bg-kertas px-3.5 py-2.5 text-sm text-tinta focus:border-daun focus:outline-none"
-                    >
-                        <option value="">Pilih kategori...</option>
-                        @foreach ($categories as $category)
-                            <option value="{{ $category->id }}" @selected((int) old('category_id') === $category->id)>
-                                {{ $category->name }}{{ $category->is_active ? '' : ' (Nonaktif)' }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="name" class="block text-xs font-semibold uppercase tracking-[0.14em] text-lumut">Nama Produk</label>
-                        <input
-                            id="name"
-                            name="name"
-                            type="text"
-                            value="{{ old('name') }}"
-                            required
-                            maxlength="180"
-                            class="mt-1.5 block w-full rounded-md border border-garis bg-kertas px-3.5 py-2.5 text-sm text-tinta focus:border-daun focus:outline-none"
-                        >
-                    </div>
-
-                    <div>
-                        <label for="slug" class="block text-xs font-semibold uppercase tracking-[0.14em] text-lumut">
-                            Slug <span class="font-normal normal-case">(opsional)</span>
-                        </label>
-                        <input
-                            id="slug"
-                            name="slug"
-                            type="text"
-                            value="{{ old('slug') }}"
-                            maxlength="200"
-                            class="mt-1.5 block w-full rounded-md border border-garis bg-kertas px-3.5 py-2.5 font-mono text-sm text-tinta focus:border-daun focus:outline-none"
-                        >
-                    </div>
-                </div>
-
-                <div>
-                    <label for="price" class="block text-xs font-semibold uppercase tracking-[0.14em] text-lumut">Harga (Rupiah, bilangan bulat)</label>
+                    <label for="name" class="adm-label">Nama produk</label>
                     <input
-                        id="price"
-                        name="price"
-                        type="number"
-                        min="0"
-                        step="1"
-                        value="{{ old('price') }}"
+                        id="name"
+                        name="name"
+                        type="text"
+                        value="{{ old('name') }}"
                         required
-                        class="mt-1.5 block w-full rounded-md border border-garis bg-kertas px-3.5 py-2.5 text-sm text-tinta focus:border-daun focus:outline-none sm:max-w-xs"
+                        maxlength="180"
+                        placeholder="Contoh: Nasi Tempong Ayam"
+                        class="adm-input"
                     >
                 </div>
 
                 <div>
-                    <label for="description" class="block text-xs font-semibold uppercase tracking-[0.14em] text-lumut">Deskripsi</label>
-                    <textarea
-                        id="description"
-                        name="description"
-                        rows="4"
+                    <label for="slug" class="adm-label">Slug</label>
+                    <input
+                        id="slug"
+                        name="slug"
+                        type="text"
+                        value="{{ old('slug') }}"
+                        maxlength="200"
+                        placeholder="Contoh: nasi-tempong-ayam (opsional)"
+                        class="adm-input adm-mono"
+                    >
+                    <p class="adm-hint">Opsional. Jika kosong, slug dibuat otomatis dari nama.</p>
+                </div>
+            </div>
+
+            <div>
+                <label for="price_display" class="adm-label">Harga (Rupiah, bilangan bulat)</label>
+                @php
+                    $rawPrice = old('price');
+                    $formattedPrice = ($rawPrice !== null && $rawPrice !== '' && is_numeric($rawPrice))
+                        ? number_format((int) $rawPrice, 0, ',', '.')
+                        : (is_string($rawPrice) ? $rawPrice : '');
+                @endphp
+                <div class="adm-affix">
+                    <span>Rp</span>
+                    <input
+                        id="price_display"
+                        type="text"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        data-rupiah-input
+                        data-rupiah-target="price"
+                        value="{{ $formattedPrice }}"
+                        placeholder="Contoh: 25.000"
                         required
-                        maxlength="10000"
-                        class="mt-1.5 block w-full rounded-md border border-garis bg-kertas px-3.5 py-2.5 text-sm text-tinta focus:border-daun focus:outline-none"
-                    >{{ old('description') }}</textarea>
+                    >
+                    <input type="hidden" id="price" name="price" value="{{ $rawPrice }}">
                 </div>
+            </div>
 
-                <div class="flex flex-wrap gap-6">
-                    <label class="inline-flex items-center gap-2.5 text-sm font-medium text-tinta">
-                        <input
-                            type="checkbox"
-                            name="is_available"
-                            value="1"
-                            @checked(old('is_available', true))
-                            class="h-4 w-4 rounded border-garis text-daun focus:ring-sambal"
-                        >
-                        Produk tersedia (dapat dipesan)
-                    </label>
+            <div>
+                <label for="description" class="adm-label">Deskripsi</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="4"
+                    required
+                    maxlength="10000"
+                    placeholder="Contoh: Nasi hangat dengan sambal tempong khas Banyuwangi, ayam goreng, lalapan, dan lauk pelengkap."
+                    class="adm-input"
+                >{{ old('description') }}</textarea>
+            </div>
 
-                    <label class="inline-flex items-center gap-2.5 text-sm font-medium text-tinta">
-                        <input
-                            type="checkbox"
-                            name="is_featured"
-                            value="1"
-                            @checked(old('is_featured', false))
-                            class="h-4 w-4 rounded border-garis text-daun focus:ring-sambal"
-                        >
-                        Tampilkan di bagian unggulan halaman utama
-                    </label>
-                </div>
+            <div>
+                <label class="adm-check">
+                    <input type="checkbox" name="is_available" value="1" @checked(old('is_available', true))>
+                    Produk tersedia (dapat dipesan)
+                </label>
+                <label class="adm-check">
+                    <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', false))>
+                    Tampilkan di bagian unggulan halaman utama
+                </label>
+            </div>
 
-                <div class="grid grid-cols-1 gap-4 border-t border-garis pt-4 sm:grid-cols-2">
+            <fieldset class="adm-section" style="margin-top: 2rem;">
+                <legend class="adm-h2" style="font-size: 1.0625rem;">Untuk mesin pencari</legend>
+                <p class="adm-hint">Opsional. Isi jika ingin mengatur judul dan ringkasan yang tampil di hasil pencarian.</p>
+
+                <div class="adm-grid-2" style="margin-top: 1rem;">
                     <div>
-                        <label for="meta_title" class="block text-xs font-semibold uppercase tracking-[0.14em] text-lumut">Meta Title (SEO Opsional)</label>
+                        <label for="meta_title" class="adm-label">Meta Title (SEO Opsional)</label>
                         <input
                             id="meta_title"
                             name="meta_title"
                             type="text"
                             value="{{ old('meta_title') }}"
                             maxlength="160"
-                            class="mt-1.5 block w-full rounded-md border border-garis bg-kertas px-3.5 py-2 text-sm text-tinta focus:border-daun focus:outline-none"
+                            placeholder="Contoh: Nasi Tempong Ayam â€” Dapoer Malika"
+                            class="adm-input"
                         >
                     </div>
                     <div>
-                        <label for="meta_description" class="block text-xs font-semibold uppercase tracking-[0.14em] text-lumut">Meta Description (SEO Opsional)</label>
+                        <label for="meta_description" class="adm-label">Meta Description (SEO Opsional)</label>
                         <input
                             id="meta_description"
                             name="meta_description"
                             type="text"
                             value="{{ old('meta_description') }}"
                             maxlength="320"
-                            class="mt-1.5 block w-full rounded-md border border-garis bg-kertas px-3.5 py-2 text-sm text-tinta focus:border-daun focus:outline-none"
+                            placeholder="Contoh: Pesan Nasi Tempong Ayam khas Banyuwangi segar dan nikmat via WhatsApp."
+                            class="adm-input"
                         >
                     </div>
                 </div>
+            </fieldset>
 
-                <div class="pt-2">
-                    <button
-                        type="submit"
-                        class="inline-flex min-h-11 items-center justify-center rounded-md bg-daun px-6 text-xs font-semibold uppercase tracking-[0.14em] text-kertas transition-colors hover:bg-sambal"
-                    >
-                        Simpan Sebagai Draf &amp; Lanjut ke Galeri
-                    </button>
-                </div>
-            </form>
-        @endif
-    </section>
+            <div class="adm-formfoot">
+                <button type="submit" class="adm-btn adm-btn--primary">Simpan Sebagai Draf &amp; Lanjut ke Galeri</button>
+                <a href="{{ route('admin.products.index') }}" class="adm-btn adm-btn--quiet">Batal</a>
+            </div>
+        </form>
+    @endif
 @endsection

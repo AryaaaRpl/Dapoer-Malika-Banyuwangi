@@ -19,7 +19,7 @@
                 </h1>
 
                 <p class="mt-2 text-sm leading-relaxed text-lumut">
-                    Klik tombol di bawah untuk membuka WhatsApp dengan format pesan yang sudah disiapkan. Keranjang belanja Anda tetap tersimpan hingga Anda mengosongkannya.
+                    Klik tombol di bawah untuk membuka WhatsApp dengan format pesan yang sudah disiapkan. Membuka WhatsApp belum berarti pesanan atau pembayaran telah dikonfirmasi; konfirmasi dan pembayaran disepakati langsung bersama pengelola. Keranjang belanja Anda tetap tersimpan hingga Anda mengosongkannya.
                 </p>
 
                 <div class="mt-6 rounded-xl border border-garis bg-kertas p-5">

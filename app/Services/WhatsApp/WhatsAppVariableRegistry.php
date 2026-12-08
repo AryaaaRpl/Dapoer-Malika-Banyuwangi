@@ -28,6 +28,10 @@ final class WhatsAppVariableRegistry
             required: true,
             trustedSource: 'app_config',
             approvalStatus: self::STATUS_PENDING_OQ011,
+            label: 'Nama Toko',
+            humanDescription: 'Menampilkan nama resmi usaha Anda.',
+            example: 'Dapoer Malika Banyuwangi',
+            runtimeAvailability: 'Selalu tersedia',
         );
 
         $customerName = new WhatsAppVariableDefinition(
@@ -37,6 +41,10 @@ final class WhatsAppVariableRegistry
             required: false,
             trustedSource: 'sanitized_customer_input',
             approvalStatus: self::STATUS_PENDING_OQ011,
+            label: 'Nama Pelanggan',
+            humanDescription: 'Nama yang diketik pelanggan sebelum mengirim pesan (opsional).',
+            example: 'Budi Santoso',
+            runtimeAvailability: 'Opsional (kosong jika tidak diisi pelanggan)',
         );
 
         $productName = new WhatsAppVariableDefinition(
@@ -46,6 +54,11 @@ final class WhatsAppVariableRegistry
             required: true,
             trustedSource: 'database_product',
             approvalStatus: self::STATUS_PENDING_OQ011,
+            label: 'Nama Produk',
+            humanDescription: 'Nama menu dari katalog.',
+            example: 'Nasi Tempong Banyuwangi',
+            runtimeAvailability: 'Tersedia pada halaman produk & pesanan 1 menu',
+            singleProductOnly: true,
         );
 
         $productPrice = new WhatsAppVariableDefinition(
@@ -55,6 +68,11 @@ final class WhatsAppVariableRegistry
             required: true,
             trustedSource: 'database_product',
             approvalStatus: self::STATUS_PENDING_OQ011,
+            label: 'Harga Produk',
+            humanDescription: 'Harga satuan menu resmi dalam Rupiah.',
+            example: 'Rp 25.000',
+            runtimeAvailability: 'Tersedia pada halaman produk & pesanan 1 menu',
+            singleProductOnly: true,
         );
 
         $inquiryQuantity = new WhatsAppVariableDefinition(
@@ -64,6 +82,10 @@ final class WhatsAppVariableRegistry
             required: false,
             trustedSource: 'validated_customer_input',
             approvalStatus: self::STATUS_PENDING_OQ011,
+            label: 'Jumlah Ditanyakan',
+            humanDescription: 'Jumlah porsi yang ditanyakan pelanggan (opsional).',
+            example: '2',
+            runtimeAvailability: 'Opsional (kosong jika pelanggan bertanya langsung)',
         );
 
         $orderQuantity = new WhatsAppVariableDefinition(
@@ -73,6 +95,11 @@ final class WhatsAppVariableRegistry
             required: true,
             trustedSource: 'validated_customer_input',
             approvalStatus: self::STATUS_PENDING_OQ011,
+            label: 'Jumlah Pesanan (1 Menu)',
+            humanDescription: 'Jumlah porsi jika pesanan hanya berisi 1 jenis menu.',
+            example: '2',
+            runtimeAvailability: 'Khusus pesanan 1 jenis menu (tidak berlaku untuk multi-menu)',
+            singleProductOnly: true,
         );
 
         $orderItems = new WhatsAppVariableDefinition(
@@ -82,6 +109,10 @@ final class WhatsAppVariableRegistry
             required: false,
             trustedSource: 'server_computed',
             approvalStatus: self::STATUS_CONDITIONAL_OQ009_OQ011,
+            label: 'Daftar Menu Pesanan',
+            humanDescription: 'Rincian seluruh menu, jumlah, dan subtotal yang dipesan dari keranjang.',
+            example: '- 2x Nasi Tempong Banyuwangi (Rp 25.000) = Rp 50.000',
+            runtimeAvailability: 'Selalu tersedia pada checkout keranjang (1 atau banyak menu)',
         );
 
         $orderTotal = new WhatsAppVariableDefinition(
@@ -91,6 +122,10 @@ final class WhatsAppVariableRegistry
             required: true,
             trustedSource: 'server_computed',
             approvalStatus: self::STATUS_PENDING_OQ011,
+            label: 'Total Harga Pesanan',
+            humanDescription: 'Total keseluruhan harga pesanan yang dihitung otomatis oleh sistem.',
+            example: 'Rp 50.000',
+            runtimeAvailability: 'Selalu tersedia pada checkout keranjang',
         );
 
         $this->registry = [
@@ -177,6 +212,45 @@ final class WhatsAppVariableRegistry
     public function all(): array
     {
         return $this->registry;
+    }
+
+    /**
+     * Authoritative Indonesian metadata for each supported context.
+     *
+     * @return array<string, array{label: string, when_used: string, guidance: string}>
+     */
+    public function contextMetadata(): array
+    {
+        return [
+            'order' => [
+                'label' => 'Pesanan Pelanggan',
+                'when_used' => 'Digunakan saat pelanggan menekan tombol "Pesan via WhatsApp" dari keranjang belanja.',
+                'guidance' => 'Gunakan "Daftar Menu Pesanan" dan "Total Harga Pesanan" agar mendukung pesanan 1 maupun banyak menu sekaligus.',
+            ],
+            'product_inquiry' => [
+                'label' => 'Pertanyaan tentang Produk',
+                'when_used' => 'Digunakan saat pelanggan menanyakan detail suatu menu dari halaman detail produk.',
+                'guidance' => 'Sertakan Nama Produk dan Harga Produk agar pengelola langsung mengetahui menu yang ditanyakan.',
+            ],
+            'availability_inquiry' => [
+                'label' => 'Pertanyaan Ketersediaan Produk',
+                'when_used' => 'Digunakan saat pelanggan menanyakan apakah suatu menu sedang tersedia.',
+                'guidance' => 'Tuliskan pertanyaan singkat mengenai ketersediaan stok atau jadwal siap menu tersebut.',
+            ],
+            'general_contact' => [
+                'label' => 'Pesan Kontak Umum',
+                'when_used' => 'Digunakan saat pelanggan menekan tombol "Chat via WhatsApp" di halaman utama atau bagian kontak.',
+                'guidance' => 'Tuliskan sapaan umum yang ramah untuk memulai percakapan dengan pengelola.',
+            ],
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function singleProductOnlyKeysForOrder(): array
+    {
+        return ['product_name', 'product_price', 'quantity'];
     }
 
     /**

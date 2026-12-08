@@ -304,4 +304,57 @@ class AdminProductGalleryTest extends TestCase
         $this->assertSame('Second failure', $records->first()->last_error);
         $this->assertSame($originalCreatedAt->timestamp, $records->first()->created_at->timestamp);
     }
+
+    public function test_storage_put_returning_false_aborts_upload_and_creates_no_orphaned_records(): void
+    {
+        Storage::fake('public');
+        $this->withoutVite();
+        $this->actingAsLocalDevAdmin();
+
+        $product = Product::factory()->create();
+        $img = UploadedFile::fake()->image('fail-write.jpg', 300, 300);
+
+        $failingDisk = \Mockery::mock(FilesystemAdapter::class);
+        $failingDisk->shouldReceive('put')->once()->andReturn(false);
+        Storage::set('public', $failingDisk);
+
+        $this->withoutExceptionHandling();
+        $this->expectException(\RuntimeException::class);
+
+        try {
+            $this->post(route('admin.products.images.store', $product), [
+                'images' => [$img],
+            ]);
+        } finally {
+            $this->assertSame(0, $product->images()->count());
+        }
+    }
+
+    public function test_cross_product_gallery_idor_is_rejected_for_primary_delete_and_reorder(): void
+    {
+        Storage::fake('public');
+        $this->withoutVite();
+        $this->actingAsLocalDevAdmin();
+
+        $productA = Product::factory()->create();
+        $productB = Product::factory()->create();
+
+        $imageA = ProductImage::factory()->primary()->for($productA, 'product')->create(['sort_order' => 0]);
+        $imageB = ProductImage::factory()->primary()->for($productB, 'product')->create(['sort_order' => 0]);
+
+        $this->patch(route('admin.products.images.primary', [$productA, $imageB]))
+            ->assertSessionHasErrors('gallery');
+        $this->assertTrue($imageA->fresh()->is_primary);
+
+        $this->delete(route('admin.products.images.destroy', [$productA, $imageB]))
+            ->assertSessionHasErrors('gallery');
+        $this->assertDatabaseHas('product_images', ['id' => $imageB->id]);
+
+        $this->patch(route('admin.products.images.reorder', $productA), [
+            'order' => [$imageB->id, $imageA->id],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(0, $imageB->fresh()->sort_order);
+        $this->assertSame(0, $imageA->fresh()->sort_order);
+    }
 }

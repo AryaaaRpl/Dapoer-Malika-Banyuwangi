@@ -14,12 +14,22 @@ final readonly class WhatsAppVariableDefinition
         public bool $required,
         public string $trustedSource,
         public string $approvalStatus,
+        public string $label = '',
+        public string $humanDescription = '',
+        public string $example = '',
+        public string $runtimeAvailability = '',
+        public bool $singleProductOnly = false,
     ) {}
 
     /**
      * @return array{
      *     key: string,
+     *     label: string,
      *     description: string,
+     *     human_description: string,
+     *     example: string,
+     *     runtime_availability: string,
+     *     single_product_only: bool,
      *     value_type: string,
      *     required: bool,
      *     trusted_source: string,
@@ -30,7 +40,12 @@ final readonly class WhatsAppVariableDefinition
     {
         return [
             'key' => $this->key,
+            'label' => $this->label !== '' ? $this->label : $this->key,
             'description' => $this->description,
+            'human_description' => $this->humanDescription !== '' ? $this->humanDescription : $this->description,
+            'example' => $this->example,
+            'runtime_availability' => $this->runtimeAvailability,
+            'single_product_only' => $this->singleProductOnly,
             'value_type' => $this->valueType,
             'required' => $this->required,
             'trusted_source' => $this->trustedSource,

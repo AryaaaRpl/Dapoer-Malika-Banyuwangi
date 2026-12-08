@@ -68,22 +68,26 @@ class TemplateRendererTest extends TestCase
         $this->assertFalse($res2->isSuccess);
     }
 
-    public function test_rejects_missing_values_unknown_runtime_keys_and_unsupported_types(): void
+    public function test_rejects_missing_required_values_unknown_runtime_keys_and_unsupported_types(): void
     {
-        $body = 'Halo {{business_name}}, qty: {{quantity}}';
+        $body = 'Halo {{business_name}}, produk: {{product_name}}, qty: {{quantity}}';
         $validation = $this->validator->validate('product_inquiry', $body, allowPending: true);
 
-        $missing = $this->renderer->render('product_inquiry', $body, $validation, ['business_name' => 'Dapoer Malika']);
-        $this->assertFalse($missing->isSuccess);
+        // Missing required variable (product_name) must fail
+        $missingRequired = $this->renderer->render('product_inquiry', $body, $validation, ['business_name' => 'Dapoer Malika']);
+        $this->assertFalse($missingRequired->isSuccess);
 
+        // Empty required variable (business_name) must fail
         $emptyStr = $this->renderer->render('product_inquiry', $body, $validation, [
             'business_name' => '',
+            'product_name' => 'Klepon',
             'quantity' => 2,
         ]);
         $this->assertFalse($emptyStr->isSuccess);
 
         $unknownKey = $this->renderer->render('product_inquiry', $body, $validation, [
             'business_name' => 'Dapoer Malika',
+            'product_name' => 'Klepon',
             'quantity' => 2,
             'hacked_key' => 'x',
         ]);
@@ -91,9 +95,32 @@ class TemplateRendererTest extends TestCase
 
         $badType = $this->renderer->render('product_inquiry', $body, $validation, [
             'business_name' => ['array_not_allowed'],
+            'product_name' => 'Klepon',
             'quantity' => '2',
         ]);
         $this->assertFalse($badType->isSuccess);
+    }
+
+    public function test_optional_variables_render_cleanly_when_missing_null_or_empty(): void
+    {
+        $body = "Halo {{business_name}}\nNama: {{customer_name}}\nQty: {{quantity}}";
+        $validation = $this->validator->validate('product_inquiry', $body, allowPending: true);
+
+        $missingOptional = $this->renderer->render('product_inquiry', $body, $validation, [
+            'business_name' => 'Dapoer Malika',
+        ]);
+        $this->assertTrue($missingOptional->isSuccess);
+        $this->assertSame("Halo Dapoer Malika\nNama:\nQty:", $missingOptional->renderedText);
+        $this->assertStringNotContainsString('{{customer_name}}', $missingOptional->renderedText ?? '');
+        $this->assertStringNotContainsString('{{quantity}}', $missingOptional->renderedText ?? '');
+
+        $nullAndEmpty = $this->renderer->render('product_inquiry', $body, $validation, [
+            'business_name' => 'Dapoer Malika',
+            'customer_name' => null,
+            'quantity' => null,
+        ]);
+        $this->assertTrue($nullAndEmpty->isSuccess);
+        $this->assertSame("Halo Dapoer Malika\nNama:\nQty:", $nullAndEmpty->renderedText);
     }
 
     public function test_enforces_trusted_source_for_financial_values(): void

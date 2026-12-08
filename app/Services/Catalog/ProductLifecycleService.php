@@ -74,26 +74,34 @@ class ProductLifecycleService
 
     public function unpublish(Product $product): Product
     {
-        if ($product->trashed() || $product->archived_at !== null) {
-            throw new DomainException('Produk yang diarsipkan atau berada di tempat sampah tidak dapat diubah ke draf melalui aksi ini.');
-        }
+        return DB::transaction(function () use ($product): Product {
+            $locked = Product::withTrashed()->whereKey($product->id)->lockForUpdate()->firstOrFail();
 
-        $product->is_published = false;
-        $product->save();
+            if ($locked->trashed() || $locked->archived_at !== null) {
+                throw new DomainException('Produk yang diarsipkan atau berada di tempat sampah tidak dapat diubah ke draf melalui aksi ini.');
+            }
 
-        return $product;
+            $locked->is_published = false;
+            $locked->save();
+
+            return $locked->refresh();
+        });
     }
 
     public function archive(Product $product): Product
     {
-        if ($product->trashed()) {
-            throw new DomainException('Produk di tempat sampah tidak dapat diarsipkan sebelum dipulihkan.');
-        }
+        return DB::transaction(function () use ($product): Product {
+            $locked = Product::withTrashed()->whereKey($product->id)->lockForUpdate()->firstOrFail();
 
-        $product->archived_at = now();
-        $product->save();
+            if ($locked->trashed()) {
+                throw new DomainException('Produk di tempat sampah tidak dapat diarsipkan sebelum dipulihkan.');
+            }
 
-        return $product;
+            $locked->archived_at = now();
+            $locked->save();
+
+            return $locked->refresh();
+        });
     }
 
     /**
@@ -101,15 +109,19 @@ class ProductLifecycleService
      */
     public function unarchive(Product $product): Product
     {
-        if ($product->trashed() || $product->archived_at === null) {
-            throw new DomainException('Produk tidak berada dalam status diarsipkan.');
-        }
+        return DB::transaction(function () use ($product): Product {
+            $locked = Product::withTrashed()->whereKey($product->id)->lockForUpdate()->firstOrFail();
 
-        $product->archived_at = null;
-        $product->is_published = false;
-        $product->save();
+            if ($locked->trashed() || $locked->archived_at === null) {
+                throw new DomainException('Produk tidak berada dalam status diarsipkan.');
+            }
 
-        return $product;
+            $locked->archived_at = null;
+            $locked->is_published = false;
+            $locked->save();
+
+            return $locked->refresh();
+        });
     }
 
     public function softDelete(Product $product): Product

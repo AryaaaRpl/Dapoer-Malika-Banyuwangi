@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -12,6 +13,8 @@ class DashboardController extends Controller
 {
     public function __invoke(Request $request): View
     {
+        $request->session()->forget('admin_public_preview');
+
         $productsAvailable = Schema::hasTable('products');
         $categoriesAvailable = Schema::hasTable('categories');
         $whatsappAvailable = Schema::hasTable('whatsapp_template_contexts')
@@ -56,6 +59,13 @@ class DashboardController extends Controller
             'whatsappMetrics' => $whatsappMetrics,
             'recentProducts' => $recentProducts,
         ]);
+    }
+
+    public function enterPublicPreview(Request $request): RedirectResponse
+    {
+        $request->session()->put('admin_public_preview', true);
+
+        return redirect()->route('home');
     }
 
     /**

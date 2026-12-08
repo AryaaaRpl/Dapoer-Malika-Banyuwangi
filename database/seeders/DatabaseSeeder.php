@@ -15,11 +15,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $adminEmail = config('admin.dev_admin_email') ?: 'admin@dapoermalika.test';
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::query()->updateOrCreate(
+            ['email' => $adminEmail],
+            [
+                'name' => 'Admin Dapoer Malika',
+                'email_verified_at' => now(),
+                'password' => 'password',
+            ]
+        );
+
+        $this->call(WhatsAppTemplateContextSeeder::class);
     }
 }

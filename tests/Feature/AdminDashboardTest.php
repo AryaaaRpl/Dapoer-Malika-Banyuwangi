@@ -185,4 +185,50 @@ class AdminDashboardTest extends TestCase
             'active' => 1,
         ]);
     }
+
+    public function test_admin_public_preview_shows_return_to_dashboard_only_for_authorized_preview_sessions(): void
+    {
+        $this->withoutVite();
+
+        // Guest cannot enter preview and does not see return control on public page
+        $this->get(route('admin.preview-public'))->assertRedirect(route('admin.login'));
+        $this->get(route('home'))->assertOk()->assertDontSee('Kembali ke Dashboard');
+
+        $this->app->detectEnvironment(fn () => 'local');
+        Config::set('admin.dev_admin_email', 'dev-admin@example.test');
+
+        // Unauthorized user cannot enter preview
+        $otherUser = User::factory()->create(['email' => 'other@example.test']);
+        $this->actingAs($otherUser)->get(route('admin.preview-public'))->assertForbidden();
+
+        // Authorized local admin enters preview from dashboard
+        $devUser = User::factory()->create(['email' => 'dev-admin@example.test']);
+        $this->actingAs($devUser);
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee(route('admin.preview-public'), false);
+
+        // Ordinary public visit before clicking preview does not show return control
+        $this->get(route('home'))->assertOk()->assertDontSee('Kembali ke Dashboard');
+
+        // Clicking preview sets session flag and shows return control
+        $this->get(route('admin.preview-public'))
+            ->assertRedirect(route('home'));
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Kembali ke Dashboard')
+            ->assertSee(route('admin.dashboard'), false);
+
+        // Returning to dashboard clears preview flag
+        $this->get(route('admin.dashboard'))->assertOk();
+        $this->get(route('home'))->assertOk()->assertDontSee('Kembali ke Dashboard');
+
+        // Non-local environment hides return control even if session flag was set
+        $this->get(route('admin.preview-public'))->assertRedirect(route('home'));
+        $this->app->detectEnvironment(fn () => 'production');
+        $this->get(route('home'))->assertOk()->assertDontSee('Kembali ke Dashboard');
+        $this->get(route('admin.dashboard'))->assertForbidden();
+    }
 }

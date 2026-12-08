@@ -16,13 +16,18 @@ final class WhatsAppLinkGenerator
 {
     private const MAX_CUSTOMER_NAME_LENGTH = 100;
 
+    private readonly WhatsAppSettingsService $settingsService;
+
     public function __construct(
         private readonly WhatsAppVariableRegistry $registry,
         private readonly TemplateLifecycleService $lifecycleService,
         private readonly WhatsAppPhoneNormalizer $phoneNormalizer,
         private readonly WhatsAppProductProviderInterface $productProvider = new NullWhatsAppProductProvider(),
         private readonly ?TemplateValidator $validator = null,
-    ) {}
+        ?WhatsAppSettingsService $settingsService = null,
+    ) {
+        $this->settingsService = $settingsService ?? new WhatsAppSettingsService($phoneNormalizer);
+    }
 
     public function generate(
         string $context,
@@ -38,8 +43,8 @@ final class WhatsAppLinkGenerator
             );
         }
 
-        $rawPhone = config('whatsapp.business_number');
-        $normalizedPhone = $this->phoneNormalizer->normalize(is_string($rawPhone) ? $rawPhone : null);
+        $rawPhone = $this->settingsService->getConfiguredRawNumber();
+        $normalizedPhone = $this->phoneNormalizer->normalize($rawPhone);
 
         if ($normalizedPhone === null) {
             return new WhatsAppLinkResult(
@@ -50,7 +55,7 @@ final class WhatsAppLinkGenerator
         }
 
         $runtimeValues = [
-            'business_name' => (string) config('whatsapp.business_name', 'Dapoer Malika Banyuwangi'),
+            'business_name' => $this->resolveBusinessName(),
         ];
         $trustedSources = [];
 
@@ -110,8 +115,8 @@ final class WhatsAppLinkGenerator
         bool $allowConditional = true,
     ): WhatsAppLinkResult {
         $context = 'order';
-        $rawPhone = config('whatsapp.business_number');
-        $normalizedPhone = $this->phoneNormalizer->normalize(is_string($rawPhone) ? $rawPhone : null);
+        $rawPhone = $this->settingsService->getConfiguredRawNumber();
+        $normalizedPhone = $this->phoneNormalizer->normalize($rawPhone);
 
         if ($normalizedPhone === null) {
             return new WhatsAppLinkResult(
@@ -140,7 +145,7 @@ final class WhatsAppLinkGenerator
         }
 
         $runtimeValues = [
-            'business_name' => (string) config('whatsapp.business_name', 'Dapoer Malika Banyuwangi'),
+            'business_name' => $this->resolveBusinessName(),
         ];
 
         if ($customerName !== null) {
@@ -208,6 +213,19 @@ final class WhatsAppLinkGenerator
                     errors: ['Template pesan WhatsApp aktif belum mendukung pesanan multi-produk ({{order_items}}). Kurangi keranjang menjadi satu jenis menu atau perbarui template order.'],
                 );
             }
+
+            $singleProductOnly = array_values(array_intersect(
+                $validation->placeholders,
+                ['product_name', 'product_price', 'quantity'],
+            ));
+            if ($singleProductOnly !== []) {
+                return new WhatsAppLinkResult(
+                    isSuccess: false,
+                    context: $context,
+                    normalizedPhone: $normalizedPhone,
+                    errors: ['Template pesan WhatsApp aktif menggunakan variabel produk tunggal yang tidak berlaku untuk keranjang multi-produk. Gunakan {{order_items}} dan {{order_total}} pada template order.'],
+                );
+            }
         }
 
         $runtimeValues['order_items'] = implode("\n", $itemLines);
@@ -263,6 +281,16 @@ final class WhatsAppLinkGenerator
         string $renderedText,
         array $extraMetadata = [],
     ): WhatsAppLinkResult {
+        if (trim($renderedText) === '') {
+            return new WhatsAppLinkResult(
+                isSuccess: false,
+                context: $context,
+                normalizedPhone: $normalizedPhone,
+                errors: ['Pesan WhatsApp tidak dapat dibuat karena hasil pesan kosong.'],
+                metadata: $extraMetadata,
+            );
+        }
+
         $encodedMessage = rawurlencode($renderedText);
         $url = "https://wa.me/{$normalizedPhone}?text={$encodedMessage}";
         $urlLength = strlen($url);
@@ -353,7 +381,7 @@ final class WhatsAppLinkGenerator
             );
         }
 
-        if ($product->priceIdr <= 0) {
+        if ($product->priceIdr < 0) {
             return new WhatsAppLinkResult(
                 isSuccess: false,
                 context: $context,
@@ -372,7 +400,7 @@ final class WhatsAppLinkGenerator
 
         if ($context === 'order') {
             $quantity = (int) $input->quantity;
-            if ($quantity > intdiv(PHP_INT_MAX, $product->priceIdr)) {
+            if ($product->priceIdr > 0 && $quantity > intdiv(PHP_INT_MAX, $product->priceIdr)) {
                 return new WhatsAppLinkResult(
                     isSuccess: false,
                     context: $context,
@@ -399,6 +427,15 @@ final class WhatsAppLinkGenerator
         }
 
         return $trimmed;
+    }
+
+    private function resolveBusinessName(): string
+    {
+        $configuredName = trim((string) config('whatsapp.business_name', ''));
+
+        return ($configuredName === '' || $configuredName === 'Laravel')
+            ? 'Dapoer Malika Banyuwangi'
+            : $configuredName;
     }
 
     private function formatIdr(int $amount): string

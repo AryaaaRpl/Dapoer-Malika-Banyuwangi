@@ -12,7 +12,7 @@
 @section('content')
     <section class="on-dark bg-daun py-12 text-kertas sm:py-16">
         <div class="mx-auto max-w-7xl px-5 sm:px-8">
-            <p class="text-sm font-semibold uppercase tracking-widest text-kunyit">Etalase Resmi</p>
+            <p class="text-sm font-semibold uppercase tracking-widest text-kunyit">Katalog</p>
             <h1 class="mt-2 font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-5xl">
                 {{ $activeCategory ? $activeCategory->name : 'Katalog Menu' }}
             </h1>
@@ -42,6 +42,7 @@
                 <nav aria-label="Filter Kategori" class="flex flex-wrap gap-2">
                     <a
                         href="{{ route('catalog.index', array_filter(['q' => $searchQuery !== '' ? $searchQuery : null])) }}"
+                        @if ($selectedCategorySlug === '') aria-current="page" @endif
                         @class([
                             'inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors',
                             'bg-daun text-kertas' => $selectedCategorySlug === '',
@@ -54,6 +55,7 @@
                     @foreach ($categories as $category)
                         <a
                             href="{{ route('catalog.index', array_filter(['category' => $category->slug, 'q' => $searchQuery !== '' ? $searchQuery : null])) }}"
+                            @if ($selectedCategorySlug === $category->slug) aria-current="page" @endif
                             @class([
                                 'inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors',
                                 'bg-daun text-kertas' => $selectedCategorySlug === $category->slug,
@@ -117,7 +119,7 @@
                                             width="{{ $image?->width ?? 800 }}"
                                             height="{{ $image?->height ?? 600 }}"
                                             loading="lazy"
-                                            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                                            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                                         >
                                     @else
                                         <div class="grid h-full w-full place-items-center text-sm font-medium text-lumut">

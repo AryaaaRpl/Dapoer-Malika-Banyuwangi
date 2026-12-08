@@ -238,4 +238,160 @@ class AdminProductCrudTest extends TestCase
         $response->assertSee('Rp 15.000');
         $response->assertSee('/storage/products/nasi-kuning-test.webp', false);
     }
+
+    public function test_zero_price_product_is_consistent_across_visibility_catalog_sitemap_and_cart(): void
+    {
+        $this->withoutVite();
+        $category = Category::factory()->create(['is_active' => true]);
+        $freeProduct = Product::factory()->for($category, 'category')->published()->create([
+            'name' => 'Sambal Gratis',
+            'slug' => 'sambal-gratis',
+            'price' => 0,
+            'is_available' => true,
+        ]);
+
+        $this->assertTrue($freeProduct->fresh()->isPubliclyVisible());
+        $this->assertTrue(Product::query()->publiclyVisible()->whereKey($freeProduct->id)->exists());
+
+        $this->get(route('catalog.index'))->assertOk()->assertSee('Sambal Gratis');
+        $this->get(route('products.show', $freeProduct->slug))->assertOk()->assertSee('Sambal Gratis');
+        $this->get(route('sitemap'))->assertOk()->assertSee($freeProduct->slug);
+
+        $this->post(route('cart.items.store'), [
+            'product_id' => $freeProduct->id,
+            'quantity' => 2,
+            'redirect_to' => 'cart',
+        ])->assertRedirect(route('cart.index'));
+
+        $this->get(route('cart.index'))
+            ->assertOk()
+            ->assertSee('Sambal Gratis')
+            ->assertDontSee('tidak memenuhi syarat pemesanan');
+    }
+
+    public function test_active_lifecycle_filter_excludes_archived_and_trashed_and_invalid_transitions_fail(): void
+    {
+        $this->withoutVite();
+        $this->actingAsLocalDevAdmin();
+
+        $category = Category::factory()->create();
+        $draft = Product::factory()->for($category, 'category')->create(['name' => 'Draft Item', 'is_published' => false]);
+        $published = Product::factory()->for($category, 'category')->published()->create(['name' => 'Published Item']);
+        $unavailable = Product::factory()->for($category, 'category')->published()->create([
+            'name' => 'Unavailable Item',
+            'is_available' => false,
+        ]);
+        $archived = Product::factory()->for($category, 'category')->create(['name' => 'Archived Item', 'archived_at' => now()]);
+        $trashed = Product::factory()->for($category, 'category')->create(['name' => 'Trashed Item']);
+        $trashed->delete();
+
+        // Default 'active' tab must include draft, published, unavailable, and exclude archived/trashed
+        $this->get(route('admin.products.index'))
+            ->assertOk()
+            ->assertSee('Draft Item')
+            ->assertSee('Published Item')
+            ->assertSee('Unavailable Item')
+            ->assertDontSee('Archived Item')
+            ->assertDontSee('Trashed Item');
+
+        // Archived tab shows only archived
+        $this->get(route('admin.products.index', ['lifecycle' => 'archived']))
+            ->assertOk()
+            ->assertSee('Archived Item')
+            ->assertDontSee('Draft Item');
+
+        // Invalid lifecycle transitions must fail safely with 422/errors
+        $this->patch(route('admin.products.publish', $archived))->assertSessionHasErrors('lifecycle');
+        $this->patch(route('admin.products.unpublish', $archived))->assertSessionHasErrors('lifecycle');
+        $this->patch(route('admin.products.unarchive', $draft))->assertSessionHasErrors('lifecycle');
+        $this->post(route('admin.products.restore', $draft))->assertSessionHasErrors('lifecycle');
+        $this->patch(route('admin.products.archive', $trashed))->assertNotFound();
+    }
+
+    public function test_product_search_escapes_like_wildcards(): void
+    {
+        $this->withoutVite();
+        $this->actingAsLocalDevAdmin();
+
+        $category = Category::factory()->create();
+        Product::factory()->for($category, 'category')->create(['name' => 'Paket 100% Halal', 'slug' => 'paket-100-halal']);
+        Product::factory()->for($category, 'category')->create(['name' => 'Kue_Lapis', 'slug' => 'kue-lapis']);
+        Product::factory()->for($category, 'category')->create(['name' => 'Bakso Spesial', 'slug' => 'bakso-spesial']);
+
+        $this->get(route('admin.products.index', ['q' => '100%']))
+            ->assertOk()
+            ->assertSee('Paket 100% Halal')
+            ->assertDontSee('Bakso Spesial');
+
+        $this->get(route('admin.products.index', ['q' => 'Kue_']))
+            ->assertOk()
+            ->assertSee('Kue_Lapis')
+            ->assertDontSee('Bakso Spesial');
+    }
+
+    public function test_product_price_input_renders_rupiah_formatting_preserves_old_input_and_rejects_formatted_backend_strings(): void
+    {
+        $this->withoutVite();
+        $this->actingAsLocalDevAdmin();
+
+        $category = Category::factory()->create();
+
+        // Create form renders Rp prefix and hidden numeric price input
+        $this->get(route('admin.products.create'))
+            ->assertOk()
+            ->assertSee('data-rupiah-input', false)
+            ->assertSee('name="price"', false)
+            ->assertSee('>Rp<', false);
+
+        // Validation error preserves and formats previously entered price (25000 -> 25.000)
+        $this->from(route('admin.products.create'))
+            ->followingRedirects()
+            ->post(route('admin.products.store'), [
+                'category_id' => $category->id,
+                'name' => '',
+                'description' => 'Deskripsi',
+                'price' => '25000',
+            ])
+            ->assertOk()
+            ->assertSee('value="25.000"', false)
+            ->assertSee('value="25000"', false);
+
+        // Backend strictly rejects formatted string 'Rp 25.000' in raw price field
+        $this->post(route('admin.products.store'), [
+            'category_id' => $category->id,
+            'name' => 'Produk String',
+            'description' => 'Deskripsi',
+            'price' => 'Rp 25.000',
+        ])->assertSessionHasErrors('price');
+
+        // Numeric 25000 persists as integer and edit form displays 25.000
+        $this->post(route('admin.products.store'), [
+            'category_id' => $category->id,
+            'name' => 'Nasi Goreng QA',
+            'description' => 'Deskripsi',
+            'price' => '25000',
+        ])->assertSessionHasNoErrors();
+
+        $product = Product::query()->where('name', 'Nasi Goreng QA')->firstOrFail();
+        $this->assertSame(25000, $product->price);
+
+        $this->get(route('admin.products.edit', $product))
+            ->assertOk()
+            ->assertSee('value="25.000"', false)
+            ->assertSee('value="25000"', false);
+
+        // Zero price remains valid and formats as '0'
+        $this->put(route('admin.products.update', $product), [
+            'category_id' => $category->id,
+            'name' => 'Nasi Goreng QA',
+            'slug' => $product->slug,
+            'description' => 'Deskripsi',
+            'price' => '0',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(0, $product->fresh()->price);
+        $this->get(route('admin.products.edit', $product))
+            ->assertOk()
+            ->assertSee('value="0"', false);
+    }
 }

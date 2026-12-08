@@ -33,7 +33,7 @@ final class CartService
             ->whereKey($productId)
             ->first();
 
-        if ($product === null || $product->price <= 0) {
+        if ($product === null || $product->price < 0) {
             return new CartMutationResult(
                 isSuccess: false,
                 message: 'Produk tidak ditemukan atau sedang tidak tersedia untuk dipesan.',
@@ -43,7 +43,7 @@ final class CartService
         $items = $this->rawItems();
         $existingQty = $items[$productId] ?? 0;
 
-        if ($quantity > PHP_INT_MAX - $existingQty || ($existingQty + $quantity) > intdiv(PHP_INT_MAX, $product->price)) {
+        if ($quantity > PHP_INT_MAX - $existingQty || ($product->price > 0 && ($existingQty + $quantity) > intdiv(PHP_INT_MAX, $product->price))) {
             return new CartMutationResult(
                 isSuccess: false,
                 message: 'Jumlah pesanan melebihi batas perhitungan sistem.',
@@ -85,14 +85,14 @@ final class CartService
             ->whereKey($productId)
             ->first();
 
-        if ($product === null || $product->price <= 0) {
+        if ($product === null || $product->price < 0) {
             return new CartMutationResult(
                 isSuccess: false,
                 message: 'Produk tidak lagi tersedia. Silakan hapus item dari keranjang.',
             );
         }
 
-        if ($quantity > intdiv(PHP_INT_MAX, $product->price)) {
+        if ($product->price > 0 && $quantity > intdiv(PHP_INT_MAX, $product->price)) {
             return new CartMutationResult(
                 isSuccess: false,
                 message: 'Jumlah pesanan melebihi batas perhitungan sistem.',

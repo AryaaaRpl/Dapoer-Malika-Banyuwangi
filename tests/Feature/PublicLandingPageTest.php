@@ -65,4 +65,36 @@ class PublicLandingPageTest extends TestCase
         $decoded = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
         $this->assertSame($hostileName, $decoded['name']);
     }
+
+    public function test_landing_page_general_contact_renders_pending_business_name_and_omitted_optional_customer_name(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', '6281234567890');
+        Config::set('whatsapp.business_name', 'Dapoer Malika Banyuwangi');
+
+        $context = WhatsAppTemplateContext::factory()->create(['context_key' => 'general_contact']);
+        WhatsAppTemplate::factory()->active()->for($context, 'context')->create([
+            'body' => 'Halo {{business_name}}! Saya {{customer_name}}',
+        ]);
+
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $response->assertSee('https://wa.me/6281234567890?text=Halo%20Dapoer%20Malika%20Banyuwangi%21%20Saya', false);
+        $response->assertDontSee('{{business_name}}', false);
+        $response->assertDontSee('{{customer_name}}', false);
+    }
+
+    public function test_landing_page_hides_whatsapp_cta_safely_when_general_contact_template_is_missing(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', '6281234567890');
+        WhatsAppTemplateContext::factory()->create(['context_key' => 'general_contact']);
+
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $response->assertSee('WhatsApp segera tersedia');
+        $response->assertDontSee('https://wa.me/', false);
+    }
 }

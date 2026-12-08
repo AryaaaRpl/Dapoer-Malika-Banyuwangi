@@ -8,18 +8,21 @@ use App\Http\Requests\Public\CheckoutCartRequest;
 use App\Http\Requests\Public\UpdateCartItemRequest;
 use App\Services\Cart\CartService;
 use App\Services\WhatsApp\WhatsAppLinkGenerator;
+use App\Services\WhatsApp\WhatsAppSettingsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class CartController extends Controller
 {
-    public function index(CartService $cartService): View
+    public function index(CartService $cartService, WhatsAppSettingsService $settingsService): View
     {
         $summary = $cartService->summary();
 
         return view('pages.public.cart', [
             'summary' => $summary,
-            'whatsappConfigured' => ! empty(config('whatsapp.business_number')),
+            'whatsappConfigured' => $settingsService->isConfigured(),
         ]);
     }
 
@@ -72,38 +75,66 @@ class CartController extends Controller
         CartService $cartService,
         WhatsAppLinkGenerator $whatsAppLinkGenerator,
     ): RedirectResponse|View {
-        $summary = $cartService->summary();
+        try {
+            $summary = $cartService->summary();
 
-        if ($summary->isEmpty()) {
+            if ($summary->isEmpty()) {
+                return redirect()
+                    ->route('cart.index')
+                    ->with('cart_error', 'Keranjang belanja masih kosong.');
+            }
+
+            if ($summary->hasStaleItems()) {
+                return redirect()
+                    ->route('cart.index')
+                    ->with('cart_error', 'Beberapa produk di keranjang tidak lagi tersedia. Hapus item yang bermasalah sebelum melanjutkan ke WhatsApp.');
+            }
+
+            $result = $whatsAppLinkGenerator->generateForCart(
+                summary: $summary,
+                customerName: $request->validated('customer_name'),
+            );
+
+            if (! $result->isSuccess || $result->url === null) {
+                Log::warning('Failed to generate cart WhatsApp checkout URL.', [
+                    'errors' => $result->errors,
+                ]);
+
+                $rawError = (string) ($result->errors[0] ?? '');
+                $isCustomerFacingIndonesian = $rawError !== '' && (
+                    str_starts_with($rawError, 'Nomor WhatsApp')
+                    || str_starts_with($rawError, 'Beberapa produk')
+                    || str_starts_with($rawError, 'Keranjang belanja')
+                    || str_starts_with($rawError, 'Nama pemesan')
+                    || str_starts_with($rawError, 'Template pesan WhatsApp')
+                    || str_starts_with($rawError, 'Panjang tautan WhatsApp')
+                    || str_starts_with($rawError, 'Pesan WhatsApp tidak dapat dibuat')
+                );
+
+                $errorMessage = $isCustomerFacingIndonesian
+                    ? $rawError
+                    : 'Pemesanan melalui WhatsApp belum dapat diproses saat ini.';
+
+                return redirect()
+                    ->route('cart.index')
+                    ->with('cart_error', $errorMessage);
+            }
+
+            return view('pages.public.checkout-handoff', [
+                'summary' => $summary,
+                'whatsappUrl' => $result->url,
+                'messagePreview' => $result->plainText,
+                'customerName' => $request->validated('customer_name'),
+            ]);
+        } catch (Throwable $exception) {
+            Log::error('Unexpected error during WhatsApp cart checkout.', [
+                'exception' => $exception::class,
+                'message' => $exception->getMessage(),
+            ]);
+
             return redirect()
                 ->route('cart.index')
-                ->with('cart_error', 'Keranjang belanja masih kosong.');
+                ->with('cart_error', 'Pemesanan melalui WhatsApp belum dapat diproses saat ini. Silakan coba lagi.');
         }
-
-        if ($summary->hasStaleItems()) {
-            return redirect()
-                ->route('cart.index')
-                ->with('cart_error', 'Beberapa produk di keranjang tidak lagi tersedia. Hapus item yang bermasalah sebelum melanjutkan ke WhatsApp.');
-        }
-
-        $result = $whatsAppLinkGenerator->generateForCart(
-            summary: $summary,
-            customerName: $request->validated('customer_name'),
-        );
-
-        if (! $result->isSuccess || $result->url === null) {
-            $errorMessage = $result->errors[0] ?? 'Pemesanan melalui WhatsApp belum dapat diproses saat ini.';
-
-            return redirect()
-                ->route('cart.index')
-                ->with('cart_error', $errorMessage);
-        }
-
-        return view('pages.public.checkout-handoff', [
-            'summary' => $summary,
-            'whatsappUrl' => $result->url,
-            'messagePreview' => $result->plainText,
-            'customerName' => $request->validated('customer_name'),
-        ]);
     }
 }

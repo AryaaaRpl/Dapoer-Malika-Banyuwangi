@@ -8,7 +8,10 @@ use App\Models\WhatsAppTemplate;
 use App\Models\WhatsAppTemplateContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use RuntimeException;
 use Tests\TestCase;
 
 class PublicCartAndCheckoutTest extends TestCase
@@ -320,5 +323,132 @@ class PublicCartAndCheckoutTest extends TestCase
             ->assertSessionHas('cart_error');
 
         $this->assertSame([$product->id => 1], session('dapoer_cart.items'));
+    }
+
+    public function test_cart_checkout_succeeds_when_optional_customer_name_is_omitted_and_rejects_single_product_vars_on_multi_item_cart(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', '6281234567890');
+        Config::set('whatsapp.business_name', 'Dapoer Malika Banyuwangi');
+
+        $orderContext = WhatsAppTemplateContext::factory()->create(['context_key' => 'order']);
+        $template = WhatsAppTemplate::factory()->active()->for($orderContext, 'context')->create([
+            'body' => "Halo {{business_name}}\nPemesan: {{customer_name}}\n{{order_items}}\nTotal: {{order_total}}",
+        ]);
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $product1 = Product::factory()->for($category, 'category')->published()->create(['price' => 20000, 'is_available' => true]);
+        $product2 = Product::factory()->for($category, 'category')->published()->create(['price' => 15000, 'is_available' => true]);
+
+        $this->post(route('cart.items.store'), ['product_id' => $product1->id, 'quantity' => 1]);
+        $this->post(route('cart.items.store'), ['product_id' => $product2->id, 'quantity' => 2]);
+
+        // Omitted customer_name must succeed cleanly without leaking {{customer_name}}
+        $okResponse = $this->post(route('cart.checkout'), ['customer_name' => '']);
+        $okResponse->assertOk();
+        $okResponse->assertSee('https://wa.me/6281234567890?text=', false);
+        $okResponse->assertDontSee('{{customer_name}}', false);
+        $okResponse->assertSee('Rp 50.000');
+
+        // Multi-item cart must explicitly reject order template containing single-product variables
+        $template->update([
+            'body' => 'Halo {{business_name}}, {{product_name}} x{{quantity}}: {{order_items}} ({{order_total}})',
+        ]);
+
+        $this->post(route('cart.checkout'))
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('cart_error');
+    }
+
+    public function test_checkout_handles_corrupted_session_cart_data_and_missing_active_template_with_safe_indonesian_error(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', '6281234567890');
+        Config::set('whatsapp.business_name', 'Dapoer Malika Banyuwangi');
+
+        // Corrupted session cart payload must be safely ignored/blocked
+        $this->withSession([
+            'dapoer_cart.items' => [
+                'invalid-key' => 'abc',
+                999999 => -2,
+            ],
+        ])->get(route('cart.index'))->assertOk();
+
+        $this->withSession([
+            'dapoer_cart.items' => [
+                'invalid-key' => 'abc',
+                999999 => 2,
+            ],
+        ])->post(route('cart.checkout'))
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('cart_error');
+
+        $this->delete(route('cart.clear'))->assertRedirect(route('cart.index'));
+
+        // Valid item with missing active order template must return safe Indonesian error (no raw English domain string)
+        $orderContext = WhatsAppTemplateContext::factory()->create(['context_key' => 'order']);
+        $category = Category::factory()->create(['is_active' => true]);
+        $product = Product::factory()->for($category, 'category')->published()->create([
+            'name' => 'Rujak Soto',
+            'price' => 28000,
+            'is_available' => true,
+        ]);
+
+        // Tampered browser price/total fields must be ignored
+        $this->post(route('cart.items.store'), [
+            'product_id' => $product->id,
+            'quantity' => 2,
+            'price' => 1,
+        ])->assertRedirect();
+
+        $this->post(route('cart.checkout'), [
+            'customer_name' => 'Rina',
+            'order_total' => 'Rp 1',
+        ])
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('cart_error', 'Pemesanan melalui WhatsApp belum dapat diproses saat ini.');
+
+        // Once active order template exists, checkout uses strictly server-derived DB price & total
+        WhatsAppTemplate::factory()->active()->for($orderContext, 'context')->create([
+            'body' => 'Halo {{business_name}}, {{customer_name}}: {{order_items}} Total: {{order_total}}',
+        ]);
+
+        $this->post(route('cart.checkout'), [
+            'customer_name' => 'Rina',
+            'order_total' => 'Rp 1',
+        ])
+            ->assertOk()
+            ->assertSee('Rp 56.000')
+            ->assertDontSee('Rp 1<', false);
+    }
+
+    public function test_checkout_catches_unexpected_exceptions_logs_internally_and_hides_raw_error_details(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', '6281234567890');
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $product = Product::factory()->for($category, 'category')->published()->create([
+            'price' => 25000,
+            'is_available' => true,
+        ]);
+
+        $this->post(route('cart.items.store'), [
+            'product_id' => $product->id,
+            'quantity' => 1,
+        ])->assertRedirect();
+
+        Log::shouldReceive('error')
+            ->once()
+            ->withArgs(fn (string $message, array $context): bool => $message === 'Unexpected error during WhatsApp cart checkout.'
+                && ($context['exception'] ?? null) === RuntimeException::class);
+
+        DB::listen(function (): void {
+            throw new RuntimeException('SQLSTATE[HY000]: sensitive internal database detail');
+        });
+
+        $this->post(route('cart.checkout'), ['customer_name' => 'Rahasia'])
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('cart_error', 'Pemesanan melalui WhatsApp belum dapat diproses saat ini. Silakan coba lagi.');
     }
 }

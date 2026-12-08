@@ -23,7 +23,10 @@ class ProductController extends Controller
     {
         $search = trim((string) $request->query('q', ''));
         $categoryId = $request->integer('category');
-        $lifecycle = (string) $request->query('lifecycle', 'active');
+        $rawLifecycle = (string) $request->query('lifecycle', 'active');
+        $lifecycle = in_array($rawLifecycle, ['active', 'published', 'draft', 'archived', 'trashed'], true)
+            ? $rawLifecycle
+            : 'active';
 
         $query = Product::query()
             ->with(['category', 'primaryImage'])
@@ -37,6 +40,8 @@ class ProductController extends Controller
             $query->whereNull('archived_at')->where('is_published', true);
         } elseif ($lifecycle === 'draft') {
             $query->whereNull('archived_at')->where('is_published', false);
+        } else {
+            $query->whereNull('archived_at');
         }
 
         if ($categoryId > 0) {
@@ -44,9 +49,10 @@ class ProductController extends Controller
         }
 
         if ($search !== '') {
-            $query->where(function ($sub) use ($search): void {
-                $sub->where('name', 'like', "%{$search}%")
-                    ->orWhere('slug', 'like', "%{$search}%");
+            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search);
+            $query->where(function ($sub) use ($escaped): void {
+                $sub->whereRaw("name LIKE ? ESCAPE '!'", ["%{$escaped}%"])
+                    ->orWhereRaw("slug LIKE ? ESCAPE '!'", ["%{$escaped}%"]);
             });
         }
 

@@ -244,4 +244,49 @@ class PublicCatalogTest extends TestCase
         $this->assertSame($hostileProductName, $decoded['name']);
         $this->assertSame(45000, $decoded['offers']['price']);
     }
+
+    public function test_product_detail_prefers_product_inquiry_and_falls_back_to_availability_inquiry_and_hides_when_unconfigured(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', null);
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'Ayam Kesrut',
+            'slug' => 'ayam-kesrut',
+            'price' => 32000,
+            'is_published' => true,
+            'is_available' => true,
+        ]);
+
+        $availabilityCtx = WhatsAppTemplateContext::factory()->create(['context_key' => 'availability_inquiry']);
+        $productCtx = WhatsAppTemplateContext::factory()->create(['context_key' => 'product_inquiry']);
+
+        WhatsAppTemplate::factory()->active()->for($availabilityCtx, 'context')->create([
+            'body' => 'Cek stok {{product_name}} ({{product_price}})',
+        ]);
+        WhatsAppTemplate::factory()->active()->for($productCtx, 'context')->create([
+            'body' => 'Tanya menu {{product_name}} ({{product_price}})',
+        ]);
+
+        // Unconfigured WhatsApp number hides wa.me link cleanly
+        $this->get(route('products.show', $product->slug))
+            ->assertOk()
+            ->assertDontSee('https://wa.me/', false);
+
+        // Configured number prefers product_inquiry when both are active
+        Config::set('whatsapp.business_number', '6281234567890');
+        $expectedProductUrl = 'https://wa.me/6281234567890?text=' . rawurlencode('Tanya menu Ayam Kesrut (Rp 32.000)');
+        $this->get(route('products.show', $product->slug))
+            ->assertOk()
+            ->assertSee($expectedProductUrl, false);
+
+        // Falls back to availability_inquiry if product_inquiry has no active template
+        $productCtx->templates()->delete();
+        $expectedAvailabilityUrl = 'https://wa.me/6281234567890?text=' . rawurlencode('Cek stok Ayam Kesrut (Rp 32.000)');
+        $this->get(route('products.show', $product->slug))
+            ->assertOk()
+            ->assertSee($expectedAvailabilityUrl, false);
+    }
 }

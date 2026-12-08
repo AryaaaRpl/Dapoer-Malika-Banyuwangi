@@ -61,6 +61,16 @@
                 </div>
             @endif
 
+            @if ($errors->any())
+                <div role="alert" class="mb-6 rounded-xl border border-sambal/40 bg-sambal/10 px-4 py-3 text-sm font-medium text-sambal-dark">
+                    <ul class="list-disc pl-5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
                 {{-- Image Gallery --}}
                 <div class="lg:col-span-6">
@@ -89,6 +99,7 @@
                                     data-gallery-thumb
                                     data-image-src="{{ $image['url'] }}"
                                     data-image-alt="{{ $image['alt'] }}"
+                                    aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
                                     aria-label="Lihat foto {{ $index + 1 }} untuk {{ $product->name }}"
                                     class="aspect-4/3 overflow-hidden rounded-lg border-2 {{ $index === 0 ? 'border-sambal' : 'border-garis' }} bg-daun-soft transition-colors hover:border-tinta"
                                 >
@@ -136,7 +147,7 @@
                                     id="quantity"
                                     type="number"
                                     name="quantity"
-                                    value="1"
+                                    value="{{ old('quantity', 1) }}"
                                     min="1"
                                     required
                                     class="mt-1.5 min-h-11 w-full rounded-lg border border-garis bg-kertas px-3 text-base font-semibold text-tinta focus:border-daun focus:outline-none"

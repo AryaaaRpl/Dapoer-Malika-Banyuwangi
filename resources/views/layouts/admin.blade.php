@@ -3,11 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Admin') — Dapoer Malika Banyuwangi</title>
+    <title>@yield('title', 'Admin') â€” Dapoer Malika Banyuwangi</title>
     <meta name="robots" content="noindex, nofollow">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-kertas font-sans text-tinta antialiased">
+<body class="adm min-h-screen font-sans antialiased">
     <a
         href="#admin-main"
         class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-daun focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-kertas"
@@ -15,116 +15,61 @@
         Lewati ke konten utama
     </a>
 
-    <div class="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
-        <aside class="border-b border-garis bg-daun text-kertas lg:border-b-0 lg:border-r lg:border-daun-soft/20">
-            <div class="flex h-full flex-col justify-between p-5 sm:p-6">
-                <div>
-                    <div class="flex items-center justify-between gap-3 border-b border-kertas/15 pb-4">
-                        <div>
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-kunyit">Panel Admin</p>
-                            <p class="mt-0.5 font-display text-lg font-extrabold tracking-[-0.02em] text-kertas">Dapoer Malika</p>
-                        </div>
-                        @if (app()->environment('local'))
-                            <span class="rounded bg-kunyit px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-tinta">
-                                Lokal
-                            </span>
-                        @endif
-                    </div>
+    <div class="adm-shell">
+        <aside class="adm-side on-dark">
+            <div class="adm-side__head">
+                <span class="adm-brand">
+                    Dapoer Malika
+                    <small>Panel pengelola</small>
+                </span>
+                @if (app()->environment('local'))
+                    <span class="adm-env">Lokal</span>
+                @endif
+            </div>
 
-                    <nav aria-label="Navigasi Admin" class="mt-6 space-y-1.5">
-                        @php
-                            $isOverview = request()->routeIs('admin.dashboard');
-                            $isProducts = request()->routeIs('admin.products.*');
-                            $isCategories = request()->routeIs('admin.categories.*');
-                        @endphp
+            @php
+                $navItems = [
+                    ['label' => 'Ringkasan', 'route' => 'admin.dashboard', 'active' => request()->routeIs('admin.dashboard')],
+                    ['label' => 'Produk', 'route' => 'admin.products.index', 'active' => request()->routeIs('admin.products.*')],
+                    ['label' => 'Kategori', 'route' => 'admin.categories.index', 'active' => request()->routeIs('admin.categories.*')],
+                    ['label' => 'Template WhatsApp', 'route' => 'admin.whatsapp-templates.index', 'active' => request()->routeIs('admin.whatsapp-templates.*')],
+                    ['label' => 'Pengaturan', 'route' => 'admin.whatsapp-settings.index', 'active' => request()->routeIs('admin.whatsapp-settings.*')],
+                ];
+            @endphp
 
-                        <a
-                            href="{{ route('admin.dashboard') }}"
-                            @if ($isOverview) aria-current="page" @endif
-                            class="flex items-center justify-between rounded-md px-3.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-kunyit {{ $isOverview ? 'bg-kertas text-daun' : 'text-kertas/85 hover:bg-kertas/10 hover:text-kertas' }}"
-                        >
-                            <span>Ringkasan</span>
-                        </a>
+            <nav aria-label="Navigasi Admin" class="adm-nav">
+                @foreach ($navItems as $item)
+                    <a href="{{ route($item['route']) }}" @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a>
+                @endforeach
+            </nav>
 
-                        <a
-                            href="{{ route('admin.products.index') }}"
-                            @if ($isProducts) aria-current="page" @endif
-                            class="flex items-center justify-between rounded-md px-3.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-kunyit {{ $isProducts ? 'bg-kertas text-daun' : 'text-kertas/85 hover:bg-kertas/10 hover:text-kertas' }}"
-                        >
-                            <span>Produk</span>
-                        </a>
+            <div class="adm-side__foot">
+                <p class="adm-side__who">
+                    Masuk sebagai
+                    <strong>{{ auth()->user()?->name ?? 'Admin' }}</strong>
+                </p>
 
-                        <a
-                            href="{{ route('admin.categories.index') }}"
-                            @if ($isCategories) aria-current="page" @endif
-                            class="flex items-center justify-between rounded-md px-3.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-kunyit {{ $isCategories ? 'bg-kertas text-daun' : 'text-kertas/85 hover:bg-kertas/10 hover:text-kertas' }}"
-                        >
-                            <span>Kategori</span>
-                        </a>
-
-                        @foreach (['Template WhatsApp', 'Pengaturan'] as $pendingNav)
-                            <span
-                                aria-disabled="true"
-                                class="flex items-center justify-between rounded-md px-3.5 py-2.5 text-sm font-medium text-kertas/65"
-                            >
-                                <span>{{ $pendingNav }}</span>
-                                <span class="rounded border border-kertas/20 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-kertas/75">
-                                    Segera
-                                </span>
-                            </span>
-                        @endforeach
-                    </nav>
-                </div>
-
-                <div class="mt-8 border-t border-kertas/15 pt-4">
-                    <p class="text-xs text-kertas/75">Masuk sebagai</p>
-                    <p class="mt-0.5 truncate text-sm font-semibold text-kertas">{{ auth()->user()?->name ?? 'Admin' }}</p>
-
-                    <form method="POST" action="{{ route('admin.logout') }}" class="mt-3">
-                        @csrf
-                        <button
-                            type="submit"
-                            class="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-kertas/30 bg-kertas/10 px-4 text-xs font-semibold uppercase tracking-[0.14em] text-kertas transition-colors hover:border-sambal hover:bg-sambal focus-visible:outline-kunyit"
-                        >
-                            Keluar
-                        </button>
-                    </form>
-                </div>
+                <form method="POST" action="{{ route('admin.logout') }}">
+                    @csrf
+                    <button type="submit" class="adm-btn adm-btn--onleaf adm-btn--sm">Keluar</button>
+                </form>
             </div>
         </aside>
 
-        <div class="flex min-w-0 flex-col">
-            <header class="border-b border-garis bg-daun-soft/50 px-5 py-4 sm:px-8">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-lumut">@yield('eyebrow', 'Dasbor Operasional')</p>
-                        <h1 class="mt-0.5 font-display text-2xl font-extrabold tracking-[-0.03em] text-tinta sm:text-3xl">
-                            @yield('heading', 'Dasbor Admin')
-                        </h1>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        @yield('header-actions')
-                        <a
-                            href="{{ route('home') }}"
-                            class="inline-flex min-h-10 items-center justify-center rounded-md border border-garis bg-kertas px-4 text-xs font-semibold uppercase tracking-[0.12em] text-tinta transition-colors hover:border-daun hover:bg-daun-soft"
-                        >
-                            Lihat Halaman Publik
-                        </a>
-                    </div>
+        <div class="adm-main">
+            <header class="adm-topbar">
+                <h1>@yield('heading', 'Dasbor Admin')</h1>
+                <div class="adm-actions">
+                    @yield('header-actions')
+                    <a href="{{ route('admin.preview-public') }}" class="adm-btn adm-btn--quiet">Lihat website publik</a>
                 </div>
             </header>
 
-            <main id="admin-main" class="flex-1 space-y-6 px-5 py-8 sm:px-8">
-                @if (session('status'))
-                    <div role="status" class="rounded-lg border border-daun/30 bg-daun-soft px-4 py-3 text-sm font-medium text-daun">
-                        {{ session('status') }}
-                    </div>
-                @endif
-
+            <main id="admin-main" class="adm-content">
                 @if ($errors->any())
-                    <div role="alert" class="rounded-lg border border-sambal bg-sambal/10 px-4 py-3 text-sm text-tinta">
+                    <div role="alert" class="adm-flash adm-flash--error">
                         <p class="font-semibold">Terdapat kesalahan pada input atau aksi:</p>
-                        <ul class="mt-1 list-disc space-y-0.5 pl-5">
+                        <ul>
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
@@ -136,5 +81,62 @@
             </main>
         </div>
     </div>
+
+    @if (session('status') || session('warning') || $errors->any())
+        <div class="adm-toasts" aria-live="polite" aria-atomic="true">
+            @if (session('status'))
+                <div role="status" class="adm-toast adm-toast--success" data-adm-toast data-toast-duration="4800" style="--toast-duration: 4800ms;">
+                    <span class="adm-toast__icon" aria-hidden="true">
+                        <x-icon name="check-circle-2" class="h-4 w-4" />
+                    </span>
+                    <div class="adm-toast__body">
+                        <p class="adm-toast__title">Berhasil</p>
+                        <p class="adm-toast__msg">{{ session('status') }}</p>
+                    </div>
+                    <button type="button" class="adm-toast__close" data-adm-toast-close aria-label="Tutup notifikasi">
+                        <x-icon name="x" class="h-4 w-4" />
+                    </button>
+                    <span class="adm-toast__bar" aria-hidden="true"></span>
+                </div>
+            @endif
+
+            @if (session('warning'))
+                <div role="status" class="adm-toast adm-toast--warn" data-adm-toast data-toast-duration="6500" style="--toast-duration: 6500ms;">
+                    <span class="adm-toast__icon" aria-hidden="true">
+                        <x-icon name="alert-triangle" class="h-4 w-4" />
+                    </span>
+                    <div class="adm-toast__body">
+                        <p class="adm-toast__title">Perhatian</p>
+                        <p class="adm-toast__msg">{{ session('warning') }}</p>
+                    </div>
+                    <button type="button" class="adm-toast__close" data-adm-toast-close aria-label="Tutup notifikasi">
+                        <x-icon name="x" class="h-4 w-4" />
+                    </button>
+                    <span class="adm-toast__bar" aria-hidden="true"></span>
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="adm-toast adm-toast--error" data-adm-toast data-toast-duration="6500" style="--toast-duration: 6500ms;">
+                    <span class="adm-toast__icon" aria-hidden="true">
+                        <x-icon name="alert-circle" class="h-4 w-4" />
+                    </span>
+                    <div class="adm-toast__body">
+                        <p class="adm-toast__title">Perlu diperiksa</p>
+                        <p class="adm-toast__msg">
+                            {{ $errors->first() }}
+                            @if ($errors->count() > 1)
+                                <span class="text-xs text-lumut">(+{{ $errors->count() - 1 }} lainnya)</span>
+                            @endif
+                        </p>
+                    </div>
+                    <button type="button" class="adm-toast__close" data-adm-toast-close aria-label="Tutup notifikasi">
+                        <x-icon name="x" class="h-4 w-4" />
+                    </button>
+                    <span class="adm-toast__bar" aria-hidden="true"></span>
+                </div>
+            @endif
+        </div>
+    @endif
 </body>
 </html>

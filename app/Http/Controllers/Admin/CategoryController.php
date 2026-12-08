@@ -26,9 +26,10 @@ class CategoryController extends Controller
         $categories = Category::query()
             ->withCount(['products' => fn ($query) => $query->withTrashed()])
             ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($sub) use ($search): void {
-                    $sub->where('name', 'like', "%{$search}%")
-                        ->orWhere('slug', 'like', "%{$search}%");
+                $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search);
+                $query->where(function ($sub) use ($escaped): void {
+                    $sub->whereRaw("name LIKE ? ESCAPE '!'", ["%{$escaped}%"])
+                        ->orWhereRaw("slug LIKE ? ESCAPE '!'", ["%{$escaped}%"]);
                 });
             })
             ->orderBy('sort_order')
