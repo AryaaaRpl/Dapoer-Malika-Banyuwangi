@@ -98,12 +98,12 @@
                     </div>
 
                     <div>
-                        <label class="adm-check">
-                            <input type="checkbox" name="is_available" value="1" @checked(old('is_available', $product->is_available))>
+                        <label for="is_available" class="adm-check">
+                            <input id="is_available" type="checkbox" name="is_available" value="1" @checked(old('is_available', $product->is_available))>
                             Produk tersedia
                         </label>
-                        <label class="adm-check">
-                            <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured))>
+                        <label for="is_featured" class="adm-check">
+                            <input id="is_featured" type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured))>
                             Produk unggulan
                         </label>
                     </div>
@@ -120,7 +120,7 @@
                                     type="text"
                                     value="{{ old('meta_title', $product->meta_title) }}"
                                     maxlength="160"
-                                    placeholder="Contoh: Nasi Tempong Ayam â€” Dapoer Malika"
+                                    placeholder="Contoh: Nasi Tempong Ayam — Dapoer Malika"
                                     class="adm-input"
                                 >
                             </div>
