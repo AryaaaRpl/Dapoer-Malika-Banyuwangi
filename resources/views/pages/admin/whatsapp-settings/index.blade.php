@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="adm-split" style="max-width: 64rem;">
-        <section aria-labelledby="wa-settings-form-heading">
+        <section aria-labelledby="wa-settings-form-heading" class="dash-card">
             <h2 id="wa-settings-form-heading" class="adm-h2">Pengaturan WhatsApp</h2>
             <p class="adm-lede">
                 Atur nomor WhatsApp resmi yang digunakan sebagai tujuan seluruh tombol pemesanan dan pertanyaan di website publik.

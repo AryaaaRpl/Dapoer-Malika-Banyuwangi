@@ -82,7 +82,7 @@
                                     <p class="adm-table__main">{{ $product->name }}</p>
                                     <p class="adm-table__sub adm-mono">{{ $product->slug }}</p>
                                 </td>
-                                <td class="text-lumut">{{ $product->category?->name ?? 'â€”' }}</td>
+                                <td><span class="dash-cat-chip">{{ $product->category?->name ?? '—' }}</span></td>
                                 <td class="adm-table__main">Rp {{ number_format($product->price, 0, ',', '.') }}</td>
                                 <td>
                                     @if ($product->is_available)

@@ -17,13 +17,13 @@
             Belum ada jenis pesan WhatsApp yang tersedia. Silakan muat ulang halaman untuk memuat daftar jenis pesan bawaan.
         </p>
     @else
-        <div style="margin-top: 1rem;">
+        <div class="dash-stack mt-6">
             @foreach ($contexts as $context)
                 @php
                     $meta = $contextMetadata[$context->context_key] ?? null;
                     $catalog = $variableCatalogByContext[$context->context_key] ?? [];
                 @endphp
-                <section class="adm-section" aria-labelledby="ctx-{{ $context->id }}">
+                <section class="dash-card" aria-labelledby="ctx-{{ $context->id }}">
                     <h2 id="ctx-{{ $context->id }}" class="adm-h2">{{ $meta['label'] ?? $context->name }}</h2>
                     <p class="adm-lede">{{ $meta['when_used'] ?? $context->description }}</p>
 
@@ -42,12 +42,12 @@
                             <a href="{{ route('admin.whatsapp-templates.create') }}" class="adm-btn adm-btn--quiet adm-btn--sm">Buat Template Pertama</a>
                         </div>
                     @else
-                        <ul class="mt-4">
+                        <ul class="adm-wa-list">
                             @foreach ($context->templates as $template)
                                 @php
                                     $isIncompatible = in_array($template->id, $incompatibleTemplateIds, true);
                                 @endphp
-                                <li style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1.5rem; padding: 1rem 0; border-top: 1px solid var(--color-garis);">
+                                <li>
                                     <div style="flex: 1 1 20rem; min-width: 0;">
                                         <p class="adm-table__main">{{ $template->name }}</p>
                                         <p class="adm-table__sub">

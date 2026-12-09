@@ -80,6 +80,11 @@
         display: none;
     }
 
+    .adm-nav__icon {
+        display: none;
+        flex: none;
+    }
+
     .adm-nav a {
         flex: none;
         display: inline-flex;
@@ -1179,6 +1184,1139 @@
             transform: scaleX(0);
         }
     }
+
+    /* ==========================================================================
+     * Dashboard Redesign Theme: Warm Espresso & Terracotta (.adm--terracotta)
+     * Scoped to the admin dashboard page so other admin views stay untouched.
+     * ========================================================================== */
+    .adm.adm--terracotta {
+        --b-bg: #faf6f0;
+        --b-surface: #fffdf9;
+        --b-surface-subtle: #f6f0e7;
+        --b-ink: #211815;
+        --b-muted: #6e6058;
+        --b-line: #e8dfd3;
+        --b-line-strong: #d5c7b7;
+        --b-side: #1c1412;
+        --b-side-border: #332520;
+        --b-side-ink: #f7f1e8;
+        --b-side-muted: #b5a598;
+        --b-accent: #c2593f;
+        --b-accent-soft: #fdf1ed;
+        --b-accent-border: #f2c9bc;
+        --b-live: #2f6f55;
+        --b-live-soft: #edf6f1;
+        --b-live-border: #b8dfcd;
+        --b-draft: #b87d14;
+        --b-draft-soft: #fef7e6;
+        --b-draft-border: #f3d899;
+        --b-archive: #6e6158;
+        --b-archive-soft: #f4efea;
+        --b-archive-border: #dcd2c7;
+        --b-danger: #b92b27;
+        --b-danger-soft: #fdf0ef;
+        --b-danger-border: #f2bfbd;
+
+        --a-ink: var(--b-ink);
+        --a-muted: var(--b-muted);
+        --a-leaf: var(--b-accent);
+        --a-leaf-soft: var(--b-accent-soft);
+        --a-paper: var(--b-bg);
+        --a-chili: var(--b-danger);
+        --a-turmeric: var(--b-draft);
+        --a-line: var(--b-line);
+
+        background:
+            radial-gradient(60rem 28rem at 88% -6rem, rgba(194, 89, 63, 0.09), transparent 65%),
+            radial-gradient(46rem 24rem at 12% -4rem, rgba(200, 146, 42, 0.08), transparent 60%),
+            var(--b-bg);
+        color: var(--b-ink);
+    }
+
+    .adm--terracotta .adm-side {
+        background: linear-gradient(180deg, #1c1412 0%, #261b17 100%);
+        color: var(--b-side-ink);
+        border-bottom: 1px solid var(--b-side-border);
+    }
+
+    @media (min-width: 1024px) {
+        .adm--terracotta .adm-shell {
+            grid-template-columns: 15.75rem minmax(0, 1fr);
+        }
+
+        .adm--terracotta .adm-side {
+            border-bottom: 0;
+            border-right: 1px solid var(--b-side-border);
+            padding: 1.5rem 1rem 1.25rem;
+        }
+    }
+
+    .adm--terracotta .adm-brand {
+        color: #fffaf2;
+        font-size: 1.1875rem;
+        letter-spacing: -0.025em;
+    }
+
+    .adm--terracotta .adm-brand small {
+        margin-top: 0.2rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--b-side-muted);
+    }
+
+    .adm--terracotta .adm-env {
+        background: rgba(200, 146, 42, 0.2);
+        border: 1px solid rgba(243, 216, 153, 0.35);
+        color: #f7dfa3;
+        font-size: 0.6875rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .adm--terracotta .adm-nav {
+        gap: 0.25rem;
+    }
+
+    .adm--terracotta .adm-nav__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.78;
+    }
+
+    .adm--terracotta .adm-nav a {
+        gap: 0.625rem;
+        min-height: 2.5rem;
+        padding: 0 0.875rem;
+        border-radius: 0.625rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--b-side-muted);
+    }
+
+    .adm--terracotta .adm-nav a:hover {
+        background: rgba(255, 248, 238, 0.07);
+        color: #fffaf2;
+    }
+
+    .adm--terracotta .adm-nav a:hover .adm-nav__icon {
+        opacity: 1;
+    }
+
+    .adm--terracotta .adm-nav a[aria-current='page'] {
+        background: linear-gradient(135deg, #c2593f 0%, #a9452d 100%);
+        color: #fffaf2;
+        font-weight: 600;
+        box-shadow: 0 8px 20px -8px rgba(194, 89, 63, 0.72);
+    }
+
+    .adm--terracotta .adm-nav a[aria-current='page'] .adm-nav__icon {
+        opacity: 1;
+    }
+
+    .adm--terracotta .adm-side__foot {
+        border-top-color: var(--b-side-border);
+        padding-top: 1rem;
+    }
+
+    .adm--terracotta .adm-side__who {
+        color: var(--b-side-muted);
+        font-size: 0.75rem;
+    }
+
+    .adm--terracotta .adm-side__who strong {
+        color: #fffaf2;
+        font-size: 0.875rem;
+        margin-top: 0.125rem;
+    }
+
+    .adm--terracotta .adm-btn--onleaf {
+        width: 100%;
+        border-color: rgba(181, 165, 152, 0.28);
+        border-radius: 0.625rem;
+        background: rgba(255, 248, 238, 0.04);
+        color: #efe6da;
+    }
+
+    .adm--terracotta .adm-btn--onleaf:hover {
+        border-color: rgba(194, 89, 63, 0.7);
+        background: rgba(194, 89, 63, 0.22);
+        color: #fff5f2;
+    }
+
+    .adm--terracotta .adm-topbar {
+        background: rgba(255, 253, 249, 0.86);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--b-line);
+        padding-top: 1.25rem;
+        padding-bottom: 1.25rem;
+    }
+
+    .adm--terracotta .adm-topbar h1 {
+        font-size: clamp(1.375rem, 2.8vw, 1.75rem);
+        letter-spacing: -0.03em;
+        color: var(--b-ink);
+    }
+
+    .adm--terracotta .adm-btn--quiet {
+        min-height: 2.375rem;
+        padding: 0 1rem;
+        border-radius: 0.625rem;
+        border-color: var(--b-line-strong);
+        background: var(--b-surface);
+        font-size: 0.875rem;
+        color: var(--b-ink);
+        box-shadow: 0 1px 2px rgba(33, 24, 21, 0.04);
+    }
+
+    .adm--terracotta .adm-btn--quiet:hover {
+        border-color: var(--b-accent);
+        background: var(--b-accent-soft);
+        color: var(--b-accent);
+    }
+
+    .adm--terracotta .adm-content {
+        max-width: 82rem;
+        width: 100%;
+        margin: 0 auto;
+        padding-top: 1.75rem;
+        padding-bottom: 3.5rem;
+    }
+
+    /* ---------- Bento Dashboard Primitives ---------- */
+    .dash-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .dash-card {
+        background: var(--b-surface);
+        border: 1px solid var(--b-line);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow:
+            0 1px 2px rgba(15, 23, 42, 0.04),
+            0 10px 28px -16px rgba(15, 23, 42, 0.08);
+    }
+
+    .dash-card--flush {
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .dash-card--flush .dash-card__head {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--b-line);
+        margin-bottom: 0;
+    }
+
+    .dash-card__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .dash-card__title-group {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.875rem;
+        min-width: 0;
+    }
+
+    .dash-icon-badge {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.75rem;
+        background: var(--b-accent-soft);
+        color: var(--b-accent);
+        border: 1px solid var(--b-accent-border);
+    }
+
+    .dash-icon-badge--live {
+        background: var(--b-live-soft);
+        color: var(--b-live);
+        border-color: var(--b-live-border);
+    }
+
+    .dash-icon-badge--draft {
+        background: var(--b-draft-soft);
+        color: var(--b-draft);
+        border-color: var(--b-draft-border);
+    }
+
+    .dash-icon-badge--archive {
+        background: var(--b-archive-soft);
+        color: var(--b-archive);
+        border-color: var(--b-archive-border);
+    }
+
+    .dash-icon-badge--danger {
+        background: var(--b-danger-soft);
+        color: var(--b-danger);
+        border-color: var(--b-danger-border);
+    }
+
+    .dash-card__title {
+        font-family: var(--font-display, inherit);
+        font-size: 1.125rem;
+        font-weight: 800;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+        color: var(--b-ink);
+    }
+
+    .dash-card__lede {
+        margin-top: 0.25rem;
+        font-size: 0.875rem;
+        line-height: 1.55;
+        color: var(--b-muted);
+    }
+
+    /* ---------- Product KPI Bento Grid ---------- */
+    .dash-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.875rem;
+    }
+
+    @media (min-width: 640px) {
+        .dash-kpi-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 1200px) {
+        .dash-kpi-grid {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+    }
+
+    .dash-kpi {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.875rem;
+        padding: 1rem 1.125rem;
+        border-radius: 0.875rem;
+        border: 1px solid var(--b-line);
+        background: var(--b-surface-subtle);
+        transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .dash-kpi:hover {
+        border-color: var(--b-line-strong);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px -14px rgba(15, 23, 42, 0.18);
+    }
+
+    .dash-kpi--primary {
+        background: linear-gradient(135deg, #c2593f 0%, #9e3f29 100%);
+        border-color: #9e3f29;
+        color: #fffaf2;
+    }
+
+    .dash-kpi--primary:hover {
+        border-color: #843320;
+        box-shadow: 0 14px 26px -12px rgba(194, 89, 63, 0.52);
+    }
+
+    .dash-kpi--live {
+        background: linear-gradient(180deg, #fffdf9 0%, #edf6f1 100%);
+        border-color: var(--b-live-border);
+    }
+
+    .dash-kpi--draft {
+        background: linear-gradient(180deg, #fffdf9 0%, #fef7e6 100%);
+        border-color: var(--b-draft-border);
+    }
+
+    .dash-kpi--danger {
+        background: linear-gradient(180deg, #fffdf9 0%, #fdf0ef 100%);
+        border-color: var(--b-danger-border);
+    }
+
+    .dash-kpi__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .dash-kpi__label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--b-muted);
+    }
+
+    .dash-kpi--primary .dash-kpi__label {
+        color: rgba(255, 244, 236, 0.9);
+    }
+
+    .dash-kpi__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.875rem;
+        height: 1.875rem;
+        border-radius: 0.5rem;
+        background: rgba(15, 23, 42, 0.05);
+        color: var(--b-muted);
+    }
+
+    .dash-kpi--primary .dash-kpi__icon {
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+    }
+
+    .dash-kpi--live .dash-kpi__icon {
+        background: var(--b-live-soft);
+        color: var(--b-live);
+    }
+
+    .dash-kpi--draft .dash-kpi__icon {
+        background: var(--b-draft-soft);
+        color: var(--b-draft);
+    }
+
+    .dash-kpi--danger .dash-kpi__icon {
+        background: var(--b-danger-soft);
+        color: var(--b-danger);
+    }
+
+    .dash-kpi__value {
+        font-family: var(--font-display, inherit);
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+        color: var(--b-ink);
+    }
+
+    .dash-kpi--primary .dash-kpi__value {
+        color: #ffffff;
+    }
+
+    .dash-kpi--live .dash-kpi__value {
+        color: var(--b-live);
+    }
+
+    .dash-kpi--draft .dash-kpi__value {
+        color: #b45309;
+    }
+
+    .dash-kpi--danger .dash-kpi__value {
+        color: var(--b-danger);
+    }
+
+    /* ---------- Proportional Distribution Bar ---------- */
+    .dash-meter {
+        margin-top: 1.125rem;
+    }
+
+    .dash-meter__track {
+        display: flex;
+        height: 0.5rem;
+        width: 100%;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #ebe2d6;
+        gap: 2px;
+    }
+
+    .dash-meter__seg {
+        height: 100%;
+        min-width: 4px;
+        transition: width 0.35s ease;
+    }
+
+    .dash-meter__seg--live {
+        background: var(--b-live);
+    }
+
+    .dash-meter__seg--draft {
+        background: #d4941d;
+    }
+
+    .dash-meter__seg--archive {
+        background: #8c7b70;
+    }
+
+    .dash-meter__seg--danger {
+        background: var(--b-danger);
+    }
+
+    /* ---------- Secondary Bento Pair ---------- */
+    .dash-pair {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+
+    @media (min-width: 900px) {
+        .dash-pair {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .dash-mini-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.875rem;
+    }
+
+    .dash-mini-stat {
+        padding: 1rem 1.125rem;
+        border-radius: 0.875rem;
+        border: 1px solid var(--b-line);
+        background: var(--b-surface-subtle);
+    }
+
+    .dash-mini-stat--live {
+        background: linear-gradient(180deg, #fffdf9 0%, #edf6f1 100%);
+        border-color: var(--b-live-border);
+    }
+
+    .dash-mini-stat dt {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--b-muted);
+    }
+
+    .dash-mini-stat dd {
+        margin-top: 0.5rem;
+        font-family: var(--font-display, inherit);
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.025em;
+        font-variant-numeric: tabular-nums;
+        color: var(--b-ink);
+    }
+
+    .dash-mini-stat--live dd {
+        color: var(--b-live);
+    }
+
+    /* ---------- Action Link Pill ---------- */
+    .dash-action-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.4375rem 0.875rem;
+        border-radius: 999px;
+        border: 1px solid var(--b-accent-border);
+        background: var(--b-accent-soft);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--b-accent);
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dash-action-link:hover {
+        background: var(--b-accent);
+        border-color: var(--b-accent);
+        color: #ffffff;
+    }
+
+    /* ---------- Bento Table ---------- */
+    .dash-table-wrap {
+        overflow-x: auto;
+    }
+
+    .dash-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.9375rem;
+    }
+
+    .dash-table thead {
+        background: var(--b-surface-subtle);
+    }
+
+    .dash-table th {
+        padding: 0.75rem 1.5rem;
+        border-bottom: 1px solid var(--b-line);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--b-muted);
+        white-space: nowrap;
+    }
+
+    .dash-table td {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--b-line);
+        vertical-align: middle;
+        color: var(--b-ink);
+    }
+
+    .dash-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .dash-table tbody tr {
+        transition: background-color 0.14s ease;
+    }
+
+    .dash-table tbody tr:hover {
+        background: #faf6f0;
+    }
+
+    .dash-table__name {
+        font-weight: 600;
+        color: var(--b-ink);
+        transition: color 0.15s ease;
+    }
+
+    .dash-table__name:hover {
+        color: var(--b-accent);
+    }
+
+    .dash-cat-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem 0.625rem;
+        border-radius: 0.5rem;
+        background: #f3ece2;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: #5c4d44;
+    }
+
+    .dash-price {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* ---------- Status Pills ---------- */
+    .dash-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .dash-badge::before {
+        content: '';
+        width: 0.4375rem;
+        height: 0.4375rem;
+        border-radius: 999px;
+        background: currentColor;
+    }
+
+    .dash-badge--live {
+        background: var(--b-live-soft);
+        border-color: var(--b-live-border);
+        color: var(--b-live);
+    }
+
+    .dash-badge--draft {
+        background: var(--b-draft-soft);
+        border-color: var(--b-draft-border);
+        color: #b45309;
+    }
+
+    .dash-badge--muted {
+        background: var(--b-archive-soft);
+        border-color: var(--b-archive-border);
+        color: var(--b-archive);
+    }
+
+    /* ---------- Notice & Empty States ---------- */
+    .dash-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
+        border-radius: 0.75rem;
+        border: 1px solid var(--b-draft-border);
+        background: var(--b-draft-soft);
+        font-size: 0.875rem;
+        line-height: 1.55;
+        color: #92400e;
+    }
+
+    .dash-notice__icon {
+        flex: none;
+        margin-top: 0.1rem;
+        color: var(--b-draft);
+    }
+
+    .dash-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.625rem;
+        padding: 2.75rem 1.5rem;
+        text-align: center;
+        color: var(--b-muted);
+        font-size: 0.9375rem;
+    }
+
+    .dash-empty__icon {
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 0.875rem;
+        background: #f3ece2;
+        color: #6e6058;
+    }
+
+    /* ---------- Shared Admin Components under Warm Espresso & Terracotta ---------- */
+    .adm--terracotta .adm-btn {
+        border-radius: 0.625rem;
+        font-size: 0.875rem;
+        min-height: 2.5rem;
+        padding: 0 1.125rem;
+    }
+
+    .adm--terracotta .adm-btn--sm {
+        min-height: 2.125rem;
+        padding: 0 0.75rem;
+        font-size: 0.8125rem;
+    }
+
+    .adm--terracotta .adm-btn--primary {
+        background: linear-gradient(135deg, #c2593f 0%, #a9452d 100%);
+        color: #fffaf2;
+        box-shadow: 0 6px 16px -8px rgba(194, 89, 63, 0.7);
+    }
+
+    .adm--terracotta .adm-btn--primary:hover {
+        background: linear-gradient(135deg, #b34d34 0%, #923822 100%);
+    }
+
+    .adm--terracotta .adm-btn--danger {
+        border-color: var(--b-danger-border);
+        background: var(--b-danger-soft);
+        color: var(--b-danger);
+    }
+
+    .adm--terracotta .adm-btn--danger:hover {
+        border-color: var(--b-danger);
+        background: var(--b-danger);
+        color: #fffaf2;
+    }
+
+    .adm--terracotta .adm-link {
+        color: var(--b-accent);
+    }
+
+    .adm--terracotta .adm-link:hover {
+        color: #923822;
+    }
+
+    /* Filter Tabs -> Pill Bar */
+    .adm--terracotta .adm-tabs {
+        gap: 0.375rem;
+        padding: 0.375rem;
+        border: 1px solid var(--b-line);
+        border-radius: 0.875rem;
+        background: var(--b-surface);
+        box-shadow: 0 1px 2px rgba(33, 24, 21, 0.04);
+    }
+
+    .adm--terracotta .adm-tabs a {
+        min-height: 2.25rem;
+        margin-bottom: 0;
+        padding: 0 0.9375rem;
+        border-bottom: 0;
+        border-radius: 0.625rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--b-muted);
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .adm--terracotta .adm-tabs a:hover {
+        background: var(--b-surface-subtle);
+        color: var(--b-ink);
+    }
+
+    .adm--terracotta .adm-tabs a[aria-current='page'] {
+        background: linear-gradient(135deg, #c2593f 0%, #a9452d 100%);
+        color: #fffaf2;
+        box-shadow: 0 6px 14px -8px rgba(194, 89, 63, 0.65);
+    }
+
+    /* Filter Toolbar */
+    .adm--terracotta .adm-filter {
+        padding: 0.875rem 1rem;
+        border: 1px solid var(--b-line);
+        border-radius: 0.875rem;
+        background: var(--b-surface);
+        box-shadow: 0 1px 2px rgba(33, 24, 21, 0.03);
+    }
+
+    /* Inputs & Affixes */
+    .adm--terracotta .adm-input {
+        min-height: 2.625rem;
+        border-color: var(--b-line-strong);
+        border-radius: 0.625rem;
+        background: var(--b-surface);
+        font-size: 0.9375rem;
+        color: var(--b-ink);
+    }
+
+    .adm--terracotta .adm-input:hover {
+        border-color: #bfa996;
+    }
+
+    .adm--terracotta .adm-input:focus {
+        border-color: var(--b-accent);
+        box-shadow: 0 0 0 3px rgba(194, 89, 63, 0.16);
+    }
+
+    .adm--terracotta .adm-affix {
+        border-color: var(--b-line-strong);
+        border-radius: 0.625rem;
+        background: var(--b-surface);
+    }
+
+    .adm--terracotta .adm-affix:focus-within {
+        border-color: var(--b-accent);
+        box-shadow: 0 0 0 3px rgba(194, 89, 63, 0.16);
+    }
+
+    .adm--terracotta .adm-affix > span {
+        border-right-color: var(--b-line);
+        background: var(--b-surface-subtle);
+        color: var(--b-muted);
+    }
+
+    .adm--terracotta .adm-check input[type='checkbox'] {
+        accent-color: var(--b-accent);
+    }
+
+    /* Tables -> Elevated Warm Ivory Card */
+    .adm--terracotta .adm-table-wrap {
+        border: 1px solid var(--b-line);
+        border-radius: 1rem;
+        background: var(--b-surface);
+        box-shadow:
+            0 1px 2px rgba(33, 24, 21, 0.04),
+            0 10px 28px -16px rgba(33, 24, 21, 0.08);
+    }
+
+    .adm--terracotta .adm-table thead {
+        background: var(--b-surface-subtle);
+    }
+
+    .adm--terracotta .adm-table th {
+        padding: 0.8125rem 1.25rem;
+        border-bottom: 1px solid var(--b-line);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--b-muted);
+    }
+
+    .adm--terracotta .adm-table td {
+        padding: 0.9375rem 1.25rem;
+        border-bottom: 1px solid var(--b-line);
+    }
+
+    .adm--terracotta .adm-table th:last-child,
+    .adm--terracotta .adm-table td:last-child {
+        padding-right: 1.25rem;
+    }
+
+    .adm--terracotta .adm-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .adm--terracotta .adm-table tbody tr {
+        transition: background-color 0.14s ease;
+    }
+
+    .adm--terracotta .adm-table tbody tr:hover {
+        background: #faf6f0;
+    }
+
+    /* Status -> Crisp Pill Badges */
+    .adm--terracotta .adm-status {
+        gap: 0.4rem;
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+
+    .adm--terracotta .adm-status::before {
+        width: 0.4375rem;
+        height: 0.4375rem;
+        background: currentColor;
+    }
+
+    .adm--terracotta .adm-status--live {
+        background: var(--b-live-soft);
+        border-color: var(--b-live-border);
+        color: var(--b-live);
+    }
+
+    .adm--terracotta .adm-status--draft {
+        background: var(--b-draft-soft);
+        border-color: var(--b-draft-border);
+        color: #9e6a0e;
+    }
+
+    .adm--terracotta .adm-status--muted {
+        background: var(--b-archive-soft);
+        border-color: var(--b-archive-border);
+        color: var(--b-archive);
+    }
+
+    .adm--terracotta .adm-status--bad {
+        background: var(--b-danger-soft);
+        border-color: var(--b-danger-border);
+        color: var(--b-danger);
+    }
+
+    /* Sections, Notes, Flash, Empty */
+    .adm--terracotta .adm-section + .adm-section {
+        border-top-color: var(--b-line);
+    }
+
+    .adm--terracotta .adm-note {
+        border: 1px solid var(--b-draft-border);
+        border-left: 4px solid var(--b-draft);
+        border-radius: 0.75rem;
+        background: var(--b-draft-soft);
+        color: #7c520a;
+    }
+
+    .adm--terracotta .adm-flash {
+        border: 1px solid var(--b-live-border);
+        border-left: 4px solid var(--b-live);
+        border-radius: 0.75rem;
+        background: var(--b-live-soft);
+    }
+
+    .adm--terracotta .adm-flash--warn {
+        border-color: var(--b-draft-border);
+        border-left-color: var(--b-draft);
+        background: var(--b-draft-soft);
+    }
+
+    .adm--terracotta .adm-flash--error {
+        border-color: var(--b-danger-border);
+        border-left-color: var(--b-danger);
+        background: var(--b-danger-soft);
+    }
+
+    .adm--terracotta .adm-empty {
+        padding: 2.5rem 1.5rem;
+        border: 1px dashed var(--b-line-strong);
+        border-radius: 1rem;
+        background: var(--b-surface);
+        text-align: center;
+        margin-top: 1.25rem;
+    }
+
+    /* Split Layout & Aside Card */
+    .adm--terracotta .adm-content > .adm-form,
+    .adm--terracotta .adm-split > div > .adm-section {
+        padding: 1.5rem;
+        border: 1px solid var(--b-line);
+        border-radius: 1rem;
+        background: var(--b-surface);
+        box-shadow:
+            0 1px 2px rgba(33, 24, 21, 0.04),
+            0 10px 28px -16px rgba(33, 24, 21, 0.08);
+    }
+
+    .adm--terracotta .adm-split > div > .adm-section + .adm-section {
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--b-line);
+    }
+
+    .adm--terracotta .adm-aside {
+        padding: 1.5rem;
+        border: 1px solid var(--b-line);
+        border-radius: 1rem;
+        background: var(--b-surface);
+        box-shadow:
+            0 1px 2px rgba(33, 24, 21, 0.04),
+            0 10px 28px -16px rgba(33, 24, 21, 0.08);
+        align-self: start;
+    }
+
+    /* Gallery & Dropzone */
+    .adm--terracotta .adm-gallery__img {
+        border: 1px solid var(--b-line);
+        background: var(--b-surface-subtle);
+    }
+
+    .adm--terracotta .adm-dropzone {
+        border-color: var(--b-line-strong);
+        border-radius: 0.875rem;
+        background: var(--b-surface);
+    }
+
+    .adm--terracotta .adm-dropzone input[type='file']::file-selector-button {
+        background: var(--b-accent);
+        color: #fffaf2;
+        border-radius: 0.5rem;
+    }
+
+    /* WhatsApp Editor Bubble, Variable Picker & Tags */
+    .adm--terracotta .adm-bubble {
+        border-color: var(--b-line);
+        background: var(--b-surface);
+        box-shadow: 0 8px 20px -14px rgba(33, 24, 21, 0.14);
+    }
+
+    .adm--terracotta .adm-pick {
+        border-color: var(--b-line);
+        border-radius: 0.75rem;
+        background: var(--b-surface);
+    }
+
+    .adm--terracotta .adm-pick:hover {
+        border-color: var(--b-accent);
+        background: var(--b-accent-soft);
+    }
+
+    .adm--terracotta .adm-pick__add {
+        color: var(--b-accent);
+    }
+
+    .adm--terracotta .adm-tag {
+        border-color: var(--b-line-strong);
+        background: var(--b-surface-subtle);
+        color: var(--b-muted);
+    }
+
+    .adm--terracotta .adm-tag--ok {
+        border-color: var(--b-live-border);
+        background: var(--b-live-soft);
+        color: var(--b-live);
+    }
+
+    .adm--terracotta .adm-tag--warn {
+        border-color: var(--b-draft-border);
+        background: var(--b-draft-soft);
+        color: #9e6a0e;
+    }
+
+    /* Login Page */
+    .adm--terracotta .adm-login__brand {
+        background:
+            radial-gradient(36rem 24rem at 20% 15%, rgba(194, 89, 63, 0.28), transparent 65%),
+            linear-gradient(160deg, #1c1412 0%, #2a1d19 100%);
+        color: #fffaf2;
+    }
+
+    /* Soft Toast Notifications */
+    .adm--terracotta .adm-toast {
+        background: color-mix(in srgb, #fffdf9 95%, var(--b-bg));
+        border-color: var(--b-live-border);
+        box-shadow: 0 14px 34px -14px rgba(33, 24, 21, 0.24);
+    }
+
+    .adm--terracotta .adm-toast__icon {
+        background: var(--b-live-soft);
+        color: var(--b-live);
+    }
+
+    .adm--terracotta .adm-toast__title {
+        color: var(--b-live);
+    }
+
+    .adm--terracotta .adm-toast__bar {
+        background: var(--b-live);
+    }
+
+    .adm--terracotta .adm-toast--warn {
+        border-color: var(--b-draft-border);
+    }
+
+    .adm--terracotta .adm-toast--warn .adm-toast__icon {
+        background: var(--b-draft-soft);
+        color: var(--b-draft);
+    }
+
+    .adm--terracotta .adm-toast--warn .adm-toast__title {
+        color: #9e6a0e;
+    }
+
+    .adm--terracotta .adm-toast--warn .adm-toast__bar {
+        background: var(--b-draft);
+    }
+
+    .adm--terracotta .adm-toast--error {
+        border-color: var(--b-danger-border);
+    }
+
+    .adm--terracotta .adm-toast--error .adm-toast__icon {
+        background: var(--b-danger-soft);
+        color: var(--b-danger);
+    }
+
+    .adm--terracotta .adm-toast--error .adm-toast__title {
+        color: var(--b-danger);
+    }
+
+    .adm--terracotta .adm-toast--error .adm-toast__bar {
+        background: var(--b-danger);
+    }
+
+    /* Warm utility overrides inside terracotta admin */
+    .adm--terracotta .text-lumut {
+        color: var(--b-muted);
+    }
+
+    /* Template list card inside WhatsApp Templates index */
+    .adm--terracotta .adm-wa-list {
+        margin-top: 1rem;
+        border: 1px solid var(--b-line);
+        border-radius: 0.875rem;
+        overflow: hidden;
+        background: var(--b-surface-subtle);
+    }
+
+    .adm--terracotta .adm-wa-list > li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem 1.5rem;
+        padding: 1rem 1.25rem;
+        background: var(--b-surface);
+        border-top: 1px solid var(--b-line);
+        transition: background-color 0.14s ease;
+    }
+
+    .adm--terracotta .adm-wa-list > li:first-child {
+        border-top: 0;
+    }
+
+    .adm--terracotta .adm-wa-list > li:hover {
+        background: #faf6f0;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1186,5 +2324,10 @@
     .adm-toast,
     .adm-toast__bar {
         animation: none;
+    }
+
+    .dash-kpi,
+    .dash-meter__seg {
+        transition: none;
     }
 }

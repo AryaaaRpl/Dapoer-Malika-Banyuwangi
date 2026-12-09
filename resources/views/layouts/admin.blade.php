@@ -3,11 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Admin') â€” Dapoer Malika Banyuwangi</title>
+    <title>@yield('title', 'Admin') — Dapoer Malika Banyuwangi</title>
     <meta name="robots" content="noindex, nofollow">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="adm min-h-screen font-sans antialiased">
+<body class="adm adm--terracotta @yield('body-class') min-h-screen font-sans antialiased">
     <a
         href="#admin-main"
         class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-daun focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-kertas"
@@ -29,17 +29,22 @@
 
             @php
                 $navItems = [
-                    ['label' => 'Ringkasan', 'route' => 'admin.dashboard', 'active' => request()->routeIs('admin.dashboard')],
-                    ['label' => 'Produk', 'route' => 'admin.products.index', 'active' => request()->routeIs('admin.products.*')],
-                    ['label' => 'Kategori', 'route' => 'admin.categories.index', 'active' => request()->routeIs('admin.categories.*')],
-                    ['label' => 'Template WhatsApp', 'route' => 'admin.whatsapp-templates.index', 'active' => request()->routeIs('admin.whatsapp-templates.*')],
-                    ['label' => 'Pengaturan', 'route' => 'admin.whatsapp-settings.index', 'active' => request()->routeIs('admin.whatsapp-settings.*')],
+                    ['label' => 'Ringkasan', 'route' => 'admin.dashboard', 'icon' => 'layout-dashboard', 'active' => request()->routeIs('admin.dashboard')],
+                    ['label' => 'Produk', 'route' => 'admin.products.index', 'icon' => 'package', 'active' => request()->routeIs('admin.products.*')],
+                    ['label' => 'Kategori', 'route' => 'admin.categories.index', 'icon' => 'folder', 'active' => request()->routeIs('admin.categories.*')],
+                    ['label' => 'Template WhatsApp', 'route' => 'admin.whatsapp-templates.index', 'icon' => 'message-square', 'active' => request()->routeIs('admin.whatsapp-templates.*')],
+                    ['label' => 'Pengaturan', 'route' => 'admin.whatsapp-settings.index', 'icon' => 'settings', 'active' => request()->routeIs('admin.whatsapp-settings.*')],
                 ];
             @endphp
 
             <nav aria-label="Navigasi Admin" class="adm-nav">
                 @foreach ($navItems as $item)
-                    <a href="{{ route($item['route']) }}" @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a>
+                    <a href="{{ route($item['route']) }}" @if ($item['active']) aria-current="page" @endif>
+                        <span class="adm-nav__icon" aria-hidden="true">
+                            <x-icon :name="$item['icon']" class="h-4 w-4" />
+                        </span>
+                        <span>{{ $item['label'] }}</span>
+                    </a>
                 @endforeach
             </nav>
 

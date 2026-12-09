@@ -3,11 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Masuk Admin â€” Dapoer Malika Banyuwangi</title>
+    <title>Masuk Admin — Dapoer Malika Banyuwangi</title>
     <meta name="robots" content="noindex, nofollow">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="adm font-sans antialiased">
+<body class="adm adm--terracotta font-sans antialiased">
     <div class="adm-login">
         <div class="adm-login__brand on-dark" aria-hidden="true">
             <p>Dapoer<br>Malika<br>Banyuwangi</p>
