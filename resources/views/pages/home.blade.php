@@ -12,6 +12,73 @@
         'name' => $businessName,
         'url' => url('/'),
     ];
+
+    $categoryImageMap = [
+        'nasi-box' => asset('images/home/hero-nasi-box.jpg'),
+        'prasmanan' => asset('images/home/hero-prasmanan.jpg'),
+        'tumpeng' => asset('images/home/hero-tumpeng.jpg'),
+        'snack-dan-minuman' => asset('images/home/menu-snack-minuman.jpg'),
+        'snack' => asset('images/home/menu-snack-minuman.jpg'),
+        'minuman' => asset('images/home/menu-snack-minuman.jpg'),
+    ];
+
+    $categoryDescMap = [
+        'nasi-box' => 'Kemasan rapi dan praktis dengan pilihan lauk lengkap untuk rapat, kantor, hingga acara syukuran.',
+        'prasmanan' => 'Sajian hangat tertata elegan untuk jamuan keluarga, pertemuan formal, dan perayaan bersama.',
+        'tumpeng' => 'Nasi tumpeng tradisional dengan racikan autentik untuk melengkapi momen spesial Anda.',
+        'snack-dan-minuman' => 'Aneka kue tradisional, kudapan gurih, dan minuman segar untuk pendamping acara.',
+    ];
+
+    if (count($featuredCategories) > 0) {
+        $menuCategories = collect($featuredCategories)->map(static function (array $cat) use ($categoryImageMap, $categoryDescMap): array {
+            $slug = \Illuminate\Support\Str::slug($cat['name']);
+            return [
+                'name' => $cat['name'],
+                'count' => $cat['count'] ?? null,
+                'url' => $cat['url'],
+                'image_url' => ! empty($cat['image_url'])
+                    ? $cat['image_url']
+                    : ($categoryImageMap[$slug] ?? asset('images/home/hero-catering-signature.jpg')),
+                'image_alt' => $cat['image_alt'] ?? $cat['name'],
+                'description' => $categoryDescMap[$slug] ?? ('Telusuri pilihan menu resmi dalam kategori ' . $cat['name'] . '.'),
+            ];
+        })->all();
+    } else {
+        $menuCategories = [
+            [
+                'name' => 'Nasi Box',
+                'count' => null,
+                'url' => route('catalog.index'),
+                'image_url' => asset('images/home/hero-nasi-box.jpg'),
+                'image_alt' => 'Sajian Nasi Box Dapoer Malika Banyuwangi',
+                'description' => $categoryDescMap['nasi-box'],
+            ],
+            [
+                'name' => 'Prasmanan',
+                'count' => null,
+                'url' => route('catalog.index'),
+                'image_url' => asset('images/home/hero-prasmanan.jpg'),
+                'image_alt' => 'Sajian Prasmanan Dapoer Malika Banyuwangi',
+                'description' => $categoryDescMap['prasmanan'],
+            ],
+            [
+                'name' => 'Tumpeng',
+                'count' => null,
+                'url' => route('catalog.index'),
+                'image_url' => asset('images/home/hero-tumpeng.jpg'),
+                'image_alt' => 'Sajian Tumpeng Dapoer Malika Banyuwangi',
+                'description' => $categoryDescMap['tumpeng'],
+            ],
+            [
+                'name' => 'Snack dan Minuman',
+                'count' => null,
+                'url' => route('catalog.index'),
+                'image_url' => asset('images/home/menu-snack-minuman.jpg'),
+                'image_alt' => 'Sajian Snack dan Minuman Dapoer Malika Banyuwangi',
+                'description' => $categoryDescMap['snack-dan-minuman'],
+            ],
+        ];
+    }
 @endphp
 
 @extends('layouts.public')
@@ -19,254 +86,243 @@
 @section('content')
     @push('head')
         <x-public.json-ld :data="$schemaData" />
-        @if (! empty($featuredProducts[0]['image_url']))
-            <link rel="preload" as="image" href="{{ $featuredProducts[0]['image_url'] }}" fetchpriority="high">
-        @endif
+        <link rel="preload" as="image" href="{{ asset('images/home/hero-catering-signature.jpg') }}" fetchpriority="high">
     @endpush
 
-    {{-- 1. HERO: Besek Bambu showcase --}}
-    <x-public.hero-showcase :products="$featuredProducts" :business-name="$businessName" />
+    {{-- 1. HERO SECTION — 4-Slide Automatic Image Slider --}}
+    <x-public.hero-showcase :business-name="$businessName" />
 
-    {{-- 2. PERKENALAN BRAND (Split Copy Left + Photo Right) --}}
-    <section id="tentang" aria-labelledby="tentang-heading" class="bg-daun-soft py-14 sm:py-20 lg:py-24">
-        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-5 sm:gap-10 sm:px-8 lg:grid-cols-12 lg:gap-14">
-            <div class="space-y-5 lg:col-span-7">
-                <h2 id="tentang-heading" class="font-display text-3xl font-extrabold leading-[1.08] tracking-[-0.03em] text-tinta text-balance sm:text-5xl">
-                    Dapur dari Banyuwangi, dengan etalase yang jelas sebelum Anda memesan.
-                </h2>
-                <p class="max-w-2xl text-base leading-relaxed text-lumut sm:text-[17px]">
-                    Website ini adalah Katalog {{ $businessName }}. Anda dapat melihat daftar menu, deskripsi, harga, dan status ketersediaan secara terbuka sebelum menghubungi kami.
-                </p>
-                <p class="max-w-2xl text-base leading-relaxed text-lumut sm:text-[17px]">
-                    Konfirmasi pesanan dan kesepakatan pembayaran dilakukan langsung bersama pengelola melalui saluran WhatsApp resmi.
-                </p>
-                <div class="pt-1">
-                    <span class="inline-flex items-center gap-2 rounded-full border border-garis bg-kartu px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-daun">
-                        <x-icon name="chef-hat" class="h-4 w-4 text-daun" />
-                        <span>Tentang Dapoer Malika</span>
-                    </span>
+    {{-- 2. SECTION MENU — Editorial Category Showcase (Warm Ivory) --}}
+    <section id="menu" aria-labelledby="menu-heading" class="bg-kertas py-16 sm:py-24">
+        <div class="mx-auto max-w-7xl px-5 sm:px-8">
+            <div class="flex flex-wrap items-end justify-between gap-4 border-b border-garis pb-7">
+                <div>
+                    <span class="dm-eyebrow">Ragam Pilihan Menu</span>
+                    <h2 id="menu-heading" class="mt-3 font-display text-3xl font-bold leading-[1.08] tracking-[-0.02em] text-tinta sm:text-5xl">
+                        Menu untuk setiap keperluan acara
+                    </h2>
+                    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-lumut sm:text-base">
+                        Mulai dari sajian praktis harian hingga jamuan perayaan keluarga, tersaji rapi dengan cita rasa khas Banyuwangi.
+                    </p>
                 </div>
+
+                <a href="{{ route('catalog.index') }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sambal transition-colors hover:text-sambal-dark">
+                    <span>Jelajahi seluruh menu</span>
+                    <x-icon name="arrow-right" class="h-4 w-4" />
+                </a>
             </div>
 
-            <div class="lg:col-span-5">
-                <div class="overflow-hidden rounded-2xl border border-garis bg-kartu p-2.5">
-                    <div class="aspect-[8/7] w-full overflow-hidden rounded-xl bg-kertas">
-                        <img
-                            src="{{ asset('images/tentang-banyuwangi.png') }}"
-                            alt="Hidangan kuliner tradisional {{ $businessName }}"
-                            width="480"
-                            height="420"
-                            loading="lazy"
-                            decoding="async"
-                            class="h-full w-full object-cover"
-                        >
-                    </div>
-                </div>
-            </div>
+            {{-- Asymmetric Editorial Category Composition --}}
+            <ul class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-12 lg:gap-10">
+                @foreach ($menuCategories as $cat)
+                    @php
+                        $totalCats = count($menuCategories);
+                        if ($totalCats === 1) {
+                            $colClass = 'md:col-span-12';
+                            $aspectClass = 'aspect-[16/9] md:aspect-[21/9]';
+                        } elseif ($totalCats === 2) {
+                            $colClass = 'md:col-span-6';
+                            $aspectClass = 'aspect-[4/3]';
+                        } elseif ($totalCats === 3) {
+                            $colClass = $loop->first ? 'md:col-span-12 lg:col-span-6' : 'md:col-span-6 lg:col-span-3';
+                            $aspectClass = $loop->first ? 'aspect-[16/10]' : 'aspect-[4/3]';
+                        } else {
+                            // 4+ items: Asymmetric editorial magazine rhythm (7/5 then 5/7)
+                            $posInPair = $loop->index % 4;
+                            $isWide = ($posInPair === 0 || $posInPair === 3);
+                            $colClass = $isWide ? 'md:col-span-7' : 'md:col-span-5';
+                            $aspectClass = $isWide ? 'aspect-[16/10]' : 'aspect-[4/3]';
+                        }
+                    @endphp
+                    <li class="{{ $colClass }}">
+                        <a href="{{ $cat['url'] }}" class="group block h-full">
+                            <div class="{{ $aspectClass }} w-full overflow-hidden rounded-2xl border border-garis bg-daun-soft">
+                                <img
+                                    src="{{ $cat['image_url'] }}"
+                                    alt="{{ $cat['image_alt'] }}"
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                                >
+                            </div>
+
+                            <div class="border-b border-garis pb-4 pt-4 transition-colors group-hover:border-sambal">
+                                <div class="flex items-baseline justify-between gap-3">
+                                    <h3 class="font-display text-2xl font-bold text-tinta transition-colors group-hover:text-sambal">
+                                        {{ $cat['name'] }}
+                                    </h3>
+                                    <span class="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-sambal">
+                                        @if ($cat['count'] !== null)
+                                            <span class="tabular-nums text-lumut mr-1">{{ $cat['count'] }} menu</span>
+                                        @endif
+                                        <span>Lihat menu</span>
+                                        <x-icon name="arrow-right" class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                                    </span>
+                                </div>
+                                <p class="mt-1.5 text-sm leading-relaxed text-lumut">
+                                    {{ $cat['description'] }}
+                                </p>
+                            </div>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
         </div>
     </section>
 
-    {{-- 3. KATEGORI: Bento Compartment Grid --}}
-    @if (count($featuredCategories) > 0)
-        <section id="kategori" aria-labelledby="kategori-heading" class="bg-kertas py-14 sm:py-20 lg:py-24">
-            <div class="mx-auto max-w-7xl px-5 sm:px-8">
-                <div class="flex flex-wrap items-end justify-between gap-4 border-b border-garis pb-6">
-                    <h2 id="kategori-heading" class="font-display text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] text-tinta sm:text-5xl">
-                        Pilih dari kategori
-                    </h2>
-                    <a href="{{ route('catalog.index') }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sambal transition-colors hover:text-sambal-dark">
-                        <span>Lihat semua kategori</span>
-                        <x-icon name="arrow-right" class="h-4 w-4" />
-                    </a>
-                </div>
-
-                <ul class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-12 lg:mt-10">
-                    @foreach ($featuredCategories as $category)
-                        @php
-                            $isSingle = count($featuredCategories) === 1;
-                            $colSpan = 'md:col-span-6 lg:col-span-3';
-                            if ($isSingle) {
-                                $colSpan = 'md:col-span-12';
-                            } elseif (count($featuredCategories) === 2) {
-                                $colSpan = 'md:col-span-6';
-                            } elseif (count($featuredCategories) === 3) {
-                                $colSpan = $loop->first ? 'md:col-span-12 lg:col-span-6' : 'md:col-span-6 lg:col-span-3';
-                            }
-                        @endphp
-                        <li class="{{ $colSpan }}">
-                            <a href="{{ $category['url'] }}" @class([
-                                'group flex h-full overflow-hidden rounded-2xl border border-garis bg-kartu p-2.5 transition-colors hover:border-sambal',
-                                'flex-col md:grid md:grid-cols-12 md:items-center md:gap-6 md:p-4' => $isSingle,
-                                'flex-col' => ! $isSingle,
-                            ])>
-                                <div @class([
-                                    'overflow-hidden rounded-xl bg-daun-soft',
-                                    'aspect-4/3 w-full md:col-span-5' => $isSingle,
-                                    'h-56 w-full sm:h-64' => ! $isSingle,
-                                ])>
-                                    @if (! empty($category['image_url']))
-                                        <img
-                                            src="{{ $category['image_url'] }}"
-                                            alt="{{ $category['image_alt'] }}"
-                                            width="{{ $category['image_width'] }}"
-                                            height="{{ $category['image_height'] }}"
-                                            loading="lazy"
-                                            decoding="async"
-                                            class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                                        >
-                                    @else
-                                        <span class="grid h-full w-full place-items-center bg-daun-soft px-4 text-center text-sm font-medium text-lumut">Foto belum tersedia</span>
-                                    @endif
-                                </div>
-                                <div @class([
-                                    'px-2 pb-1.5 pt-3.5',
-                                    'flex items-baseline justify-between gap-3' => ! $isSingle,
-                                    'flex flex-wrap items-center justify-between gap-4 md:col-span-7 md:px-4 md:py-2' => $isSingle,
-                                ])>
-                                    <div>
-                                        <span class="font-display text-xl font-bold tracking-[-0.02em] text-tinta transition-colors group-hover:text-sambal sm:text-2xl">{{ $category['name'] }}</span>
-                                        @if ($isSingle)
-                                            <p class="mt-1.5 text-sm text-lumut">Telusuri seluruh menu resmi dalam kategori {{ $category['name'] }}.</p>
-                                        @endif
-                                    </div>
-                                    <span class="shrink-0 rounded-full bg-daun-soft px-3 py-1 text-xs font-semibold tabular-nums text-daun">{{ $category['count'] }} menu</span>
-                                </div>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        </section>
-    @endif
-
-    {{-- 4. PRATINJAU KATALOG --}}
+    {{-- 3. SECTION KATALOG HARGA (Pure White) --}}
     <x-public.featured-products :products="$featuredProducts" />
 
-    {{-- 5. KENAPA DAPOER MALIKA: Deep Jade Editorial Ledger --}}
-    <section id="keunggulan" aria-labelledby="keunggulan-heading" class="on-dark bg-daun py-16 text-kertas sm:py-24">
-        <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12">
-            <div class="lg:col-span-4">
-                <h2 id="keunggulan-heading" class="font-display text-4xl font-extrabold leading-[1.04] tracking-[-0.03em] sm:text-5xl">
-                    Kenapa memesan di sini
-                </h2>
-                <p class="mt-4 max-w-sm text-sm leading-relaxed text-kertas/80 sm:text-base">
-                    Setiap informasi harga dan status stok dikelola terbuka agar pemesanan harian maupun acara terasa pasti sejak awal.
-                </p>
-            </div>
+    {{-- 4. SECTION TENTANG DAPOER MALIKA (Warm Ivory, directly below Katalog Harga) --}}
+    <section id="tentang" aria-labelledby="tentang-heading" class="bg-kertas py-16 sm:py-24">
+        <div class="mx-auto max-w-7xl px-5 sm:px-8">
+            <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
+                <div class="lg:col-span-6">
+                    <div class="overflow-hidden rounded-2xl border border-garis bg-kartu p-3">
+                        <div class="aspect-4/3 w-full overflow-hidden rounded-xl bg-daun-soft">
+                            <img
+                                src="{{ asset('images/home/about-catering-kitchen.jpg') }}"
+                                alt="Proses penyajian hidangan catering {{ $businessName }}"
+                                width="1200"
+                                height="900"
+                                loading="lazy"
+                                decoding="async"
+                                class="h-full w-full object-cover"
+                            >
+                        </div>
+                        <p class="px-1 pb-1 pt-3 text-xs font-medium text-lumut">
+                            Penyajian langsung dari dapur {{ $businessName }} dengan perhatian pada kebersihan dan kesegaran bahan.
+                        </p>
+                    </div>
+                </div>
 
-            <dl class="divide-y divide-kertas/20 border-y border-kertas/20 lg:col-span-8">
-                <div class="grid grid-cols-1 gap-3 py-6 sm:grid-cols-12 sm:items-baseline sm:gap-6 sm:py-7">
-                    <dt class="flex items-center gap-3 font-display text-xl font-bold tracking-[-0.015em] text-kertas sm:col-span-5">
-                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-kertas/12 text-kunyit">
-                            <x-icon name="badge-check" class="h-5 w-5" />
-                        </span>
-                        <span>Harga resmi</span>
-                    </dt>
-                    <dd class="text-[15px] leading-relaxed text-kertas/85 sm:col-span-7">
-                        Harga yang tampil diambil langsung dari data pengelola, bukan angka perkiraan.
-                    </dd>
+                <div class="lg:col-span-6">
+                    <span class="dm-eyebrow">Tentang Dapoer Malika</span>
+                    <h2 id="tentang-heading" class="mt-3 font-display text-3xl font-bold leading-[1.1] tracking-[-0.02em] text-tinta text-balance sm:text-5xl">
+                        Dapur dari Banyuwangi dengan penyajian yang jujur dan terukur.
+                    </h2>
+                    <div class="mt-5 space-y-4 text-base leading-relaxed text-lumut sm:text-[17px]">
+                        <p>
+                            {{ $businessName }} menghadirkan layanan kuliner dan katering untuk berbagai kebutuhan—mulai dari sajian harian, nasi kotak kegiatan, hingga hidangan prasmanan dan tumpeng acara keluarga.
+                        </p>
+                        <p>
+                            Setiap daftar menu, rincian harga resmi, dan ketersediaan produk dikelola secara terbuka di website ini agar Anda dapat memilih sajian dengan tenang sebelum melakukan konfirmasi langsung melalui WhatsApp resmi.
+                        </p>
+                    </div>
                 </div>
-                <div class="grid grid-cols-1 gap-3 py-6 sm:grid-cols-12 sm:items-baseline sm:gap-6 sm:py-7">
-                    <dt class="flex items-center gap-3 font-display text-xl font-bold tracking-[-0.015em] text-kertas sm:col-span-5">
-                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-kertas/12 text-kunyit">
-                            <x-icon name="check-circle-2" class="h-5 w-5" />
-                        </span>
-                        <span>Hanya menu yang tersedia</span>
-                    </dt>
-                    <dd class="text-[15px] leading-relaxed text-kertas/85 sm:col-span-7">
-                        Menu yang belum dipublikasikan atau sedang tidak tersedia tidak ditampilkan di etalase.
-                    </dd>
-                </div>
-                <div class="grid grid-cols-1 gap-3 py-6 sm:grid-cols-12 sm:items-baseline sm:gap-6 sm:py-7">
-                    <dt class="flex items-center gap-3 font-display text-xl font-bold tracking-[-0.015em] text-kertas sm:col-span-5">
-                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-kertas/12 text-kunyit">
-                            <x-icon name="message-circle" class="h-5 w-5" />
-                        </span>
-                        <span>Bicara langsung dengan pengelola</span>
-                    </dt>
-                    <dd class="text-[15px] leading-relaxed text-kertas/85 sm:col-span-7">
-                        Tidak ada pembayaran otomatis di website. Detail pesanan disepakati lewat WhatsApp resmi.
-                    </dd>
-                </div>
-            </dl>
+            </div>
         </div>
     </section>
 
-    {{-- 6. CARA PESAN: Ruled 3-Step Ticket Strip --}}
-    <section id="cara-pesan" aria-labelledby="cara-pesan-heading" class="bg-kertas py-16 sm:py-24">
+    {{-- 5. SECTION CARA PEMESANAN (Pure White, 4 Connected Stages + WhatsApp CTA) --}}
+    <section id="cara-pesan" aria-labelledby="cara-pesan-heading" class="border-t border-garis bg-kartu py-16 sm:py-24">
         <div class="mx-auto max-w-7xl px-5 sm:px-8">
-            <h2 id="cara-pesan-heading" class="font-display text-4xl font-extrabold leading-[1] tracking-[-0.03em] text-tinta sm:text-5xl">
-                Cara pesan
-            </h2>
+            <div class="max-w-2xl">
+                <span class="dm-eyebrow">Alur Pemesanan</span>
+                <h2 id="cara-pesan-heading" class="mt-3 font-display text-3xl font-bold leading-[1.08] tracking-[-0.02em] text-tinta sm:text-5xl">
+                    Cara pemesanan yang mudah dan jelas
+                </h2>
+                <p class="mt-3 text-base leading-relaxed text-lumut">
+                    Empat langkah sederhana dari memilih hidangan di katalog hingga konfirmasi langsung bersama pengelola.
+                </p>
+            </div>
 
-            <ol class="mt-10 grid grid-cols-1 divide-y divide-garis overflow-hidden rounded-2xl border border-garis bg-kartu md:grid-cols-3 md:divide-x md:divide-y-0 lg:mt-12">
-                <li class="p-6 sm:p-8">
-                    <div class="flex items-center justify-between">
-                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-daun font-display text-sm font-bold tabular-nums text-kertas" aria-hidden="true">1</span>
-                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-daun-soft text-daun"><x-icon name="utensils-crossed" class="h-4 w-4" /></span>
+            {{-- 4 Visual Connected Steps --}}
+            <ol class="relative mt-12 grid grid-cols-1 gap-8 md:grid-cols-4 md:gap-6">
+                <li class="relative flex flex-col">
+                    <div class="flex items-center gap-3">
+                        <span class="relative z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sambal font-sans text-sm font-bold tabular-nums text-white">01</span>
+                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-garis bg-kertas text-tinta">
+                            <x-icon name="utensils-crossed" class="h-4 w-4" />
+                        </span>
+                        <span class="hidden h-[1px] flex-1 bg-garis md:block" aria-hidden="true"></span>
                     </div>
-                    <h3 class="mt-5 font-display text-[21px] font-bold tracking-[-0.02em] text-tinta">Pilih menu di katalog</h3>
-                    <p class="mt-2.5 text-[15px] leading-relaxed text-lumut">
-                        Nama, deskripsi, harga, dan status ketersediaan dikelola langsung oleh tim {{ $businessName }}.
+                    <h3 class="mt-5 font-display text-xl font-bold text-tinta">Pilih Menu</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-lumut">
+                        Jelajahi kategori dan detail menu untuk memilih hidangan serta harga resmi yang Anda inginkan.
                     </p>
                 </li>
-                <li class="p-6 sm:p-8">
-                    <div class="flex items-center justify-between">
-                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-daun font-display text-sm font-bold tabular-nums text-kertas" aria-hidden="true">2</span>
-                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-daun-soft text-daun"><x-icon name="send" class="h-4 w-4" /></span>
+
+                <li class="relative flex flex-col">
+                    <div class="flex items-center gap-3">
+                        <span class="relative z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sambal font-sans text-sm font-bold tabular-nums text-white">02</span>
+                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-garis bg-kertas text-tinta">
+                            <x-icon name="shopping-bag" class="h-4 w-4" />
+                        </span>
+                        <span class="hidden h-[1px] flex-1 bg-garis md:block" aria-hidden="true"></span>
                     </div>
-                    <h3 class="mt-5 font-display text-[21px] font-bold tracking-[-0.02em] text-tinta">Kirim pesan lewat WhatsApp</h3>
-                    <p class="mt-2.5 text-[15px] leading-relaxed text-lumut">
-                        Pertanyaan stok atau pesanan dikirim dengan format pesan yang jelas ke WhatsApp resmi.
+                    <h3 class="mt-5 font-display text-xl font-bold text-tinta">Masukkan ke Keranjang</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-lumut">
+                        Tentukan pilihan produk dan jumlah porsi pesanan Anda langsung dari katalog atau halaman detail.
                     </p>
                 </li>
-                <li class="p-6 sm:p-8">
-                    <div class="flex items-center justify-between">
-                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-daun font-display text-sm font-bold tabular-nums text-kertas" aria-hidden="true">3</span>
-                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-daun-soft text-daun"><x-icon name="handshake" class="h-4 w-4" /></span>
+
+                <li class="relative flex flex-col">
+                    <div class="flex items-center gap-3">
+                        <span class="relative z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sambal font-sans text-sm font-bold tabular-nums text-white">03</span>
+                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-garis bg-kertas text-tinta">
+                            <x-icon name="clipboard-check" class="h-4 w-4" />
+                        </span>
+                        <span class="hidden h-[1px] flex-1 bg-garis md:block" aria-hidden="true"></span>
                     </div>
-                    <h3 class="mt-5 font-display text-[21px] font-bold tracking-[-0.02em] text-tinta">Konfirmasi dengan pengelola</h3>
-                    <p class="mt-2.5 text-[15px] leading-relaxed text-lumut">
-                        Tidak ada pembayaran otomatis di website. Detail pesanan dan pembayaran disepakati langsung.
+                    <h3 class="mt-5 font-display text-xl font-bold text-tinta">Periksa Pesanan</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-lumut">
+                        Tinjau kembali daftar menu, kuantitas, dan perkiraan total harga di halaman keranjang sebelum dikirim.
+                    </p>
+                </li>
+
+                <li class="relative flex flex-col">
+                    <div class="flex items-center gap-3">
+                        <span class="relative z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tinta font-sans text-sm font-bold tabular-nums text-white">04</span>
+                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-garis bg-kertas text-sambal">
+                            <x-icon name="message-circle" class="h-4 w-4" />
+                        </span>
+                    </div>
+                    <h3 class="mt-5 font-display text-xl font-bold text-tinta">Kirim Pesanan</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-lumut">
+                        Lanjutkan pemesanan melalui WhatsApp resmi dengan format pesan otomatis untuk konfirmasi bersama pengelola.
                     </p>
                 </li>
             </ol>
-        </div>
-    </section>
 
-    {{-- 7. KONTAK: Besek Seal Callout Banner --}}
-    <section id="kontak" aria-labelledby="kontak-heading" class="border-t border-garis bg-daun-soft py-12 sm:py-16">
-        <div class="mx-auto max-w-7xl px-5 sm:px-8">
-            <div class="on-dark grid grid-cols-1 items-center gap-6 rounded-2xl bg-daun p-6 text-kertas sm:gap-8 sm:p-12 lg:grid-cols-12 lg:gap-12">
-                <div class="lg:col-span-8">
-                    <h2 id="kontak-heading" class="font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-5xl">
-                        Hubungi {{ $businessName }}
-                    </h2>
-                    <p class="mt-4 max-w-xl text-base leading-relaxed text-kertas/85">
+            {{-- Refined WhatsApp & Order Conversion Strip --}}
+            <div id="kontak" class="mt-14 flex flex-col items-start justify-between gap-6 rounded-2xl border border-garis bg-kertas p-6 sm:p-10 lg:flex-row lg:items-center">
+                <div class="max-w-xl">
+                    <h3 class="font-display text-2xl font-bold tracking-[-0.02em] text-tinta sm:text-3xl">
+                        Siap menyusun pesanan bersama {{ $businessName }}?
+                    </h3>
+                    <p class="mt-2 text-sm leading-relaxed text-lumut sm:text-base">
                         @if ($whatsappContactUrl !== null)
-                            Ingin menanyakan detail produk atau ketersediaan pesanan? Hubungi pengelola kami langsung melalui saluran WhatsApp resmi.
+                            Pilih menu dari katalog kami atau hubungi pengelola langsung melalui saluran WhatsApp resmi untuk konsultasi acara.
                         @else
                             Saluran kontak WhatsApp resmi sedang dalam tahap aktivasi dan akan segera tersedia pada halaman ini.
                         @endif
                     </p>
                 </div>
 
-                <div class="lg:col-span-4 lg:justify-self-end">
+                <div class="flex flex-wrap items-center gap-3">
+                    <a
+                        href="{{ route('catalog.index') }}"
+                        class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-tinta bg-kartu px-6 text-sm font-semibold text-tinta transition-colors hover:bg-tinta hover:text-white"
+                    >
+                        <span>Buka Katalog Menu</span>
+                    </a>
+
                     @if ($whatsappContactUrl !== null)
                         <a
                             href="{{ $whatsappContactUrl }}"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-sambal px-8 text-base font-semibold text-white transition-colors hover:bg-sambal-dark sm:w-auto"
+                            class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sambal px-7 text-sm font-semibold text-white transition-colors hover:bg-sambal-dark"
                         >
-                            <x-icon name="message-circle" class="h-5 w-5" />
+                            <x-icon name="message-circle" class="h-4 w-4" />
                             <span>Chat via WhatsApp</span>
                         </a>
                     @else
-                        <p class="inline-flex items-center gap-3 rounded-full border border-kertas/35 px-5 py-2.5 text-sm font-medium text-kertas">
-                            <span class="h-2 w-2 rounded-full bg-kunyit" aria-hidden="true"></span>
-                            WhatsApp segera tersedia
-                        </p>
+                        <span class="inline-flex min-h-12 items-center gap-2.5 rounded-xl border border-garis bg-kartu px-5 text-sm font-medium text-lumut">
+                            <span class="h-2 w-2 rounded-full bg-sambal" aria-hidden="true"></span>
+                            <span>WhatsApp segera tersedia</span>
+                        </span>
                     @endif
                 </div>
             </div>

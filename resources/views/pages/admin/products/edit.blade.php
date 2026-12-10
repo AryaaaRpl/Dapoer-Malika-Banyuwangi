@@ -3,18 +3,30 @@
 @section('title', 'Edit Produk')
 @section('heading', 'Edit Produk: ' . $product->name)
 
+@section('breadcrumb')
+    <a href="{{ route('admin.dashboard') }}">Ringkasan</a>
+    <span aria-hidden="true">/</span>
+    <a href="{{ route('admin.products.index') }}">Produk</a>
+    <span aria-hidden="true">/</span>
+    <span class="text-tinta">{{ $product->name }}</span>
+@endsection
+
 @section('header-actions')
-    <a href="{{ route('admin.products.index') }}" class="adm-btn adm-btn--quiet">&larr; Kembali</a>
+    <a href="{{ route('admin.products.index') }}" class="adm-btn adm-btn--quiet">
+        <x-icon name="arrow-left" class="h-4 w-4" />
+        <span>Kembali</span>
+    </a>
 @endsection
 
 @section('content')
     <div class="adm-split">
         <div>
             {{-- Product Attributes Form --}}
-            <section class="adm-section" style="margin-top: 0; padding-top: 0; border-top: 0;">
+            <section class="adm-section" style="margin-top: 0;">
                 <h2 class="adm-h2">Informasi Produk</h2>
+                <p class="adm-lede">Perbarui detail menu, harga resmi, ketersediaan, dan metadata pencarian.</p>
 
-                <form method="POST" action="{{ route('admin.products.update', $product) }}" class="adm-form adm-stack" style="margin-top: 1.25rem;">
+                <form method="POST" action="{{ route('admin.products.update', $product) }}" class="adm-stack" style="margin-top: 1.5rem;" data-loading-form>
                     @csrf
                     @method('PUT')
 
@@ -97,7 +109,8 @@
                         >{{ old('description', $product->description) }}</textarea>
                     </div>
 
-                    <div>
+                    <div class="rounded-xl border border-garis bg-kertas p-4">
+                        <p class="text-xs font-bold uppercase tracking-wider text-lumut mb-2">Opsi Ketersediaan &amp; Sorotan</p>
                         <label for="is_available" class="adm-check">
                             <input id="is_available" type="checkbox" name="is_available" value="1" @checked(old('is_available', $product->is_available))>
                             Produk tersedia
@@ -108,8 +121,8 @@
                         </label>
                     </div>
 
-                    <fieldset class="adm-section" style="margin-top: 2rem;">
-                        <legend class="adm-h2" style="font-size: 1.0625rem;">Untuk mesin pencari</legend>
+                    <fieldset class="adm-section">
+                        <legend class="adm-h2" style="font-size: 1.0625rem;">Untuk mesin pencari (SEO)</legend>
 
                         <div class="adm-grid-2" style="margin-top: 1rem;">
                             <div>
@@ -157,29 +170,40 @@
                         method="POST"
                         action="{{ route('admin.products.images.store', $product) }}"
                         enctype="multipart/form-data"
-                        class="adm-dropzone"
+                        data-loading-form
                     >
                         @csrf
-                        <label for="images-upload" class="sr-only">Pilih gambar produk</label>
-                        <input
-                            id="images-upload"
-                            name="images[]"
-                            type="file"
-                            multiple
-                            accept="image/jpeg,image/png,image/webp"
-                            required
-                        >
-                        <button type="submit" class="adm-btn adm-btn--primary">Unggah Gambar</button>
+                        <div class="adm-dropzone">
+                            <label for="images-upload" class="sr-only">Pilih gambar produk</label>
+                            <input
+                                id="images-upload"
+                                name="images[]"
+                                type="file"
+                                multiple
+                                accept="image/jpeg,image/png,image/webp"
+                                required
+                                data-upload-preview-input
+                                data-upload-preview-target="#upload-preview-grid"
+                            >
+                            <button type="submit" class="adm-btn adm-btn--primary">
+                                <x-icon name="upload" class="h-4 w-4" />
+                                <span>Unggah Gambar</span>
+                            </button>
+                        </div>
+                        <div id="upload-preview-grid" data-upload-preview-grid class="adm-upload-preview hidden" aria-live="polite"></div>
                     </form>
 
                     @if ($product->images->isEmpty())
-                        <p class="adm-empty">
-                            Belum ada gambar. Produk berstatus Draf boleh tanpa gambar, tetapi wajib memiliki minimal satu gambar untuk ditayangkan.
-                        </p>
+                        <div class="adm-empty">
+                            <span class="dash-empty__icon" aria-hidden="true">
+                                <x-icon name="image" class="h-5 w-5" />
+                            </span>
+                            <p>Belum ada gambar. Produk berstatus Draf boleh tanpa gambar, tetapi wajib memiliki minimal satu gambar untuk ditayangkan.</p>
+                        </div>
                     @else
                         <div class="adm-gallery">
                             @foreach ($product->images as $index => $image)
-                                <article>
+                                <article class="adm-gallery__card">
                                     <div class="adm-gallery__img">
                                         <img
                                             src="{{ $image->disk === 'public' ? '/storage/' . ltrim($image->path, '/') : \Illuminate\Support\Facades\Storage::disk($image->disk)->url($image->path) }}"
@@ -208,7 +232,9 @@
                                                 @foreach ($movedLeft as $orderedId)
                                                     <input type="hidden" name="order[]" value="{{ $orderedId }}">
                                                 @endforeach
-                                                <button type="submit" aria-label="Geser gambar ke kiri" class="adm-btn adm-btn--quiet adm-btn--sm">&larr;</button>
+                                                <button type="submit" aria-label="Geser gambar ke kiri" class="adm-btn adm-btn--quiet adm-btn--sm">
+                                                    <x-icon name="arrow-left" class="h-3.5 w-3.5" />
+                                                </button>
                                             </form>
                                         @endif
 
@@ -224,7 +250,9 @@
                                                 @foreach ($movedRight as $orderedId)
                                                     <input type="hidden" name="order[]" value="{{ $orderedId }}">
                                                 @endforeach
-                                                <button type="submit" aria-label="Geser gambar ke kanan" class="adm-btn adm-btn--quiet adm-btn--sm">&rarr;</button>
+                                                <button type="submit" aria-label="Geser gambar ke kanan" class="adm-btn adm-btn--quiet adm-btn--sm">
+                                                    <x-icon name="arrow-right" class="h-3.5 w-3.5" />
+                                                </button>
                                             </form>
                                         @endif
 
@@ -239,7 +267,9 @@
                                         <form
                                             method="POST"
                                             action="{{ route('admin.products.images.destroy', [$product, $image]) }}"
-                                            onsubmit="if (! confirm('Hapus gambar ini dari galeri?')) return false; this.querySelector('button[type=submit]').disabled = true;"
+                                            data-confirm-title="Hapus Gambar Galeri"
+                                            data-confirm-message="Hapus gambar ini dari galeri produk?"
+                                            data-confirm-action="Hapus Gambar"
                                         >
                                             @csrf
                                             @method('DELETE')
@@ -256,7 +286,7 @@
 
         {{-- Lifecycle Actions Panel --}}
         <aside class="adm-aside">
-            <h2 class="adm-h2" style="font-size: 1.0625rem;">Status Lifecycle</h2>
+            <h2 class="adm-h2" style="font-size: 1.125rem;">Status Lifecycle</h2>
             <div class="mt-3">
                 @if ($product->trashed())
                     <span class="adm-status adm-status--bad">Soft Deleted (Tempat Sampah)</span>
@@ -268,6 +298,12 @@
                     <span class="adm-status adm-status--draft">Draft (Draf)</span>
                 @endif
             </div>
+
+            @if (! $product->trashed() && ! $product->is_published && $product->archived_at === null && $product->images->isEmpty())
+                <div class="adm-note">
+                    Unggah minimal 1 gambar di galeri sebelum menayangkan produk ke website publik.
+                </div>
+            @endif
 
             <div class="adm-stack mt-5">
                 @if ($product->trashed())
@@ -282,7 +318,13 @@
                         <button type="submit" class="adm-btn adm-btn--primary adm-btn--block">Keluarkan dari Arsip (ke Draf)</button>
                     </form>
 
-                    <form method="POST" action="{{ route('admin.products.destroy', $product) }}">
+                    <form
+                        method="POST"
+                        action="{{ route('admin.products.destroy', $product) }}"
+                        data-confirm-title="Pindahkan ke Tempat Sampah"
+                        data-confirm-message="Pindahkan produk &quot;{{ $product->name }}&quot; ke tempat sampah?"
+                        data-confirm-action="Pindahkan"
+                    >
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="adm-btn adm-btn--danger adm-btn--block">Pindahkan ke Tempat Sampah</button>
@@ -308,7 +350,13 @@
                         <button type="submit" class="adm-btn adm-btn--quiet adm-btn--block">Arsipkan Produk</button>
                     </form>
 
-                    <form method="POST" action="{{ route('admin.products.destroy', $product) }}">
+                    <form
+                        method="POST"
+                        action="{{ route('admin.products.destroy', $product) }}"
+                        data-confirm-title="Pindahkan ke Tempat Sampah"
+                        data-confirm-message="Produk &quot;{{ $product->name }}&quot; akan dipindahkan ke tempat sampah dan tidak lagi tayang di publik. Lanjutkan?"
+                        data-confirm-action="Pindahkan"
+                    >
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="adm-btn adm-btn--danger adm-btn--block">Pindahkan ke Tempat Sampah</button>

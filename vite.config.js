@@ -10,10 +10,10 @@ export default defineConfig({
             refresh: true,
             fonts: [
                 bunny('Albert Sans', {
-                    weights: [400, 500, 600],
+                    weights: [400, 500, 600, 700],
                 }),
-                bunny('Archivo', {
-                    weights: [600, 700, 800],
+                bunny('Playfair Display', {
+                    weights: [500, 600, 700],
                 }),
             ],
         }),

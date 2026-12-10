@@ -3,12 +3,54 @@
 @section('title', 'Dasbor Admin')
 @section('heading', 'Ringkasan Katalog & Sistem')
 
+@section('header-actions')
+    <a href="{{ route('admin.products.create') }}" class="adm-btn adm-btn--primary">
+        <x-icon name="plus" class="h-4 w-4" />
+        <span>Tambah Produk</span>
+    </a>
+@endsection
+
 @section('content')
     <div class="dash-stack">
+        {{-- Editorial Greeting & Compact Quick Actions --}}
+        <section aria-label="Sambutan Pengelola" class="dash-welcome">
+            <div>
+                <p class="dash-welcome__eyebrow">Ringkasan Operasional</p>
+                <h2 class="dash-welcome__title">Selamat datang, {{ $userName }}</h2>
+                <p class="dash-welcome__sub">
+                    @if ($productsAvailable)
+                        Saat ini terdapat <strong>{{ $productMetrics['published'] }}</strong> produk tayang dari total <strong>{{ $productMetrics['total'] }}</strong> produk terdaftar di etalase Dapoer Malika Banyuwangi.
+                    @else
+                        Kelola daftar produk, kategori menu, dan pengaturan pesan WhatsApp resmi dari satu tempat.
+                    @endif
+                </p>
+            </div>
+
+            <div class="dash-quick-bar">
+                <a href="{{ route('admin.products.index') }}" class="dash-quick-pill">
+                    <x-icon name="package" class="h-4 w-4" />
+                    <span>Kelola Produk</span>
+                </a>
+                <a href="{{ route('admin.categories.create') }}" class="dash-quick-pill">
+                    <x-icon name="folder-plus" class="h-4 w-4" />
+                    <span>Kategori Baru</span>
+                </a>
+                <a href="{{ route('admin.whatsapp-templates.index') }}" class="dash-quick-pill">
+                    <x-icon name="message-square" class="h-4 w-4" />
+                    <span>Template WA</span>
+                </a>
+                <a href="{{ route('admin.whatsapp-settings.index') }}" class="dash-quick-pill">
+                    <x-icon name="phone" class="h-4 w-4" />
+                    <span>Nomor WA</span>
+                </a>
+            </div>
+        </section>
+
+        {{-- Statistik Produk --}}
         <section aria-labelledby="section-overview" class="dash-card">
             <div class="dash-card__head">
                 <div class="dash-card__title-group">
-                    <span class="dash-icon-badge" aria-hidden="true">
+                    <span class="dash-icon-badge dash-icon-badge--accent" aria-hidden="true">
                         <x-icon name="package" class="h-5 w-5" />
                     </span>
                     <div>
@@ -23,6 +65,12 @@
                         @endif
                     </div>
                 </div>
+                @if ($productsAvailable)
+                    <a href="{{ route('admin.products.index') }}" class="dash-action-link">
+                        <span>Buka daftar produk</span>
+                        <x-icon name="arrow-up-right" class="h-4 w-4" />
+                    </a>
+                @endif
             </div>
 
             @if ($productsAvailable)
@@ -114,6 +162,7 @@
             @endif
         </section>
 
+        {{-- Statistik Kategori & WhatsApp --}}
         <section aria-labelledby="section-categories-wa">
             <h2 id="section-categories-wa" class="sr-only">Statistik kategori dan template WhatsApp</h2>
 
@@ -126,8 +175,13 @@
                             </span>
                             <div>
                                 <h3 class="dash-card__title">Statistik Kategori</h3>
+                                <p class="dash-card__lede">Kategori aktif muncul di filter menu publik.</p>
                             </div>
                         </div>
+                        <a href="{{ route('admin.categories.index') }}" class="dash-action-link">
+                            <span>Kelola</span>
+                            <x-icon name="arrow-up-right" class="h-4 w-4" />
+                        </a>
                     </div>
 
                     @if ($categoriesAvailable)
@@ -156,13 +210,18 @@
                 <div class="dash-card">
                     <div class="dash-card__head">
                         <div class="dash-card__title-group">
-                            <span class="dash-icon-badge" aria-hidden="true">
+                            <span class="dash-icon-badge dash-icon-badge--draft" aria-hidden="true">
                                 <x-icon name="message-square" class="h-5 w-5" />
                             </span>
                             <div>
                                 <h3 class="dash-card__title">Template WhatsApp</h3>
+                                <p class="dash-card__lede">Format pesan otomatis untuk setiap alur kontak.</p>
                             </div>
                         </div>
+                        <a href="{{ route('admin.whatsapp-templates.index') }}" class="dash-action-link">
+                            <span>Kelola</span>
+                            <x-icon name="arrow-up-right" class="h-4 w-4" />
+                        </a>
                     </div>
 
                     @if ($whatsappAvailable)
@@ -188,14 +247,16 @@
             </div>
         </section>
 
+        {{-- Produk Terbaru --}}
         <section aria-labelledby="section-recent-products" class="dash-card dash-card--flush">
             <div class="dash-card__head">
                 <div class="dash-card__title-group">
-                    <span class="dash-icon-badge dash-icon-badge--archive" aria-hidden="true">
+                    <span class="dash-icon-badge" aria-hidden="true">
                         <x-icon name="tag" class="h-5 w-5" />
                     </span>
                     <div>
                         <h2 id="section-recent-products" class="dash-card__title">Produk Terbaru</h2>
+                        <p class="dash-card__lede">Lima produk yang paling baru diperbarui di katalog.</p>
                     </div>
                 </div>
                 <a href="{{ route('admin.products.index') }}" class="dash-action-link">
@@ -221,6 +282,10 @@
                         <x-icon name="inbox" class="h-5 w-5" />
                     </span>
                     <p>Belum ada produk yang tersimpan di database.</p>
+                    <a href="{{ route('admin.products.create') }}" class="adm-btn adm-btn--primary adm-btn--sm mt-1">
+                        <x-icon name="plus" class="h-4 w-4" />
+                        <span>Tambah Produk Pertama</span>
+                    </a>
                 </div>
             @else
                 <div class="dash-table-wrap">
@@ -231,6 +296,7 @@
                                 <th scope="col">Kategori</th>
                                 <th scope="col">Harga</th>
                                 <th scope="col">Status</th>
+                                <th scope="col" class="is-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -251,6 +317,11 @@
                                         @else
                                             <span class="dash-badge dash-badge--draft">Draf</span>
                                         @endif
+                                    </td>
+                                    <td class="is-right">
+                                        <a href="{{ route('admin.products.edit', $product->id) }}" class="adm-btn adm-btn--quiet adm-btn--sm">
+                                            Edit
+                                        </a>
                                     </td>
                                 </tr>
                             @endforeach

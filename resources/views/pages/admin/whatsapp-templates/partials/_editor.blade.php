@@ -22,7 +22,7 @@
     data-initial-context-key="{{ $initialContextKey }}"
 >
     {{-- Kolom kiri: form editor dan pemilih data otomatis --}}
-    <div class="adm-stack" style="min-width: 0;">
+    <div class="adm-editor__main adm-stack" style="min-width: 0;">
         @if ($mode === 'create')
             <div>
                 <label for="context_id" class="adm-label">1. Pilih jenis pesan WhatsApp</label>
@@ -44,10 +44,10 @@
             </div>
         @else
             <input type="hidden" id="context_id" name="context_id" value="{{ $initialContextId }}" data-wa-context-input>
-            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-garis pb-4">
                 <div>
                     <p class="adm-hint" style="margin-top: 0;">Jenis pesan</p>
-                    <p class="adm-table__main">
+                    <p class="adm-table__main text-base">
                         {{ $contextMetadata[$initialContextKey]['label'] ?? ($template?->context?->name ?? $initialContextKey) }}
                     </p>
                 </div>
@@ -83,9 +83,12 @@
 
         {{-- Editor isi pesan --}}
         <div>
-            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <label for="body" class="adm-label">{{ $mode === 'create' ? '3. Susun isi pesan WhatsApp' : 'Isi pesan WhatsApp' }}</label>
-                <button type="button" data-wa-preview-trigger class="adm-btn adm-btn--quiet adm-btn--sm">Perbarui Pratinjau</button>
+                <button type="button" data-wa-preview-trigger class="adm-btn adm-btn--quiet adm-btn--sm">
+                    <x-icon name="refresh-cw" class="h-3.5 w-3.5" />
+                    <span>Perbarui Pratinjau</span>
+                </button>
             </div>
             <p id="body-help" class="adm-hint">
                 Tulis pesan seperti mengetik chat WhatsApp biasa. Untuk menyisipkan data otomatis (seperti nama menu, daftar pesanan, atau total harga), klik tombol data otomatis di bawah tanpa perlu mengetik tanda kurung secara manual.
@@ -111,7 +114,7 @@
         </div>
 
         {{-- Pemilih data otomatis (klik untuk menyisipkan) --}}
-        <section class="adm-section" style="margin-top: 2rem;">
+        <section class="adm-section">
             <h2 class="adm-h2" style="font-size: 1.0625rem;">Sisipkan Data Otomatis</h2>
             <p class="adm-hint">Klik tombol untuk menyisipkan di posisi kursor.</p>
 
@@ -172,7 +175,7 @@
 
     {{-- Kolom kanan: pratinjau langsung WhatsApp --}}
     <aside class="adm-sticky" style="min-width: 0;">
-        <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.5rem;">
+        <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
                 <h2 class="adm-h2" style="font-size: 1.0625rem;">Pratinjau Tampilan WhatsApp</h2>
                 <p class="adm-hint">Menggunakan data contoh otomatis (bukan pesanan asli).</p>
@@ -180,7 +183,7 @@
             <span class="adm-status adm-status--muted" data-wa-preview-status>Siap</span>
         </div>
 
-        <div class="adm-bubble" style="margin-top: 1rem;" aria-live="polite">
+        <div class="adm-bubble" aria-live="polite">
             <pre id="wa-preview-output" data-wa-preview-output>{{ $previewOutput ?? '' }}</pre>
             <p data-wa-preview-empty class="adm-hint @if (! empty($previewOutput)) hidden @endif" style="font-style: italic; margin-top: 0;">
                 Ketik isi pesan atau klik salah satu tombol data otomatis untuk melihat hasil pesan yang akan diterima admin di WhatsApp.
@@ -188,17 +191,17 @@
         </div>
 
         {{-- Indikator panjang karakter dan tautan --}}
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; margin-top: 0.75rem; font-size: 0.875rem;" class="text-lumut" data-wa-preview-metrics>
+        <div class="mt-3 flex flex-wrap justify-between gap-2 text-xs text-lumut" data-wa-preview-metrics>
             <span>
                 Panjang pesan:
-                <strong class="text-tinta" data-wa-char-count>{{ $previewMetrics['char_count'] ?? 0 }}</strong>
+                <strong class="text-tinta tabular-nums" data-wa-char-count>{{ $previewMetrics['char_count'] ?? 0 }}</strong>
                 karakter
             </span>
             <span>
                 Tautan WhatsApp:
-                <strong class="text-tinta" data-wa-url-length>{{ $previewMetrics['url_length'] ?? 0 }}</strong>
+                <strong class="text-tinta tabular-nums" data-wa-url-length>{{ $previewMetrics['url_length'] ?? 0 }}</strong>
                 /
-                <span data-wa-max-url>{{ $previewMetrics['max_url_length'] ?? config('whatsapp.max_url_length', 2048) }}</span>
+                <span class="tabular-nums" data-wa-max-url>{{ $previewMetrics['max_url_length'] ?? config('whatsapp.max_url_length', 2048) }}</span>
             </span>
         </div>
 

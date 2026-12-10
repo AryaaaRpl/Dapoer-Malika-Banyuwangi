@@ -5,32 +5,37 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    /* Type: Archivo for display headers and prices, Albert Sans for UI & body copy. */
-    --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+    /* Editorial serif for headings & culinary titles; clean modern sans-serif for UI, body, and tabular prices. */
+    --font-display: 'Playfair Display', Georgia, Cambria, 'Times New Roman', serif;
     --font-sans: 'Albert Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
     /*
-     * Colour roles (Besek Bambu & Segel Persimon)
-     *  daun ........... deep jade-moss: contrast bands & structured surfaces
-     *  daun-soft ...... warm woven bamboo tint
-     *  kertas ......... sunlit bamboo ground
-     *  kartu .......... clean ivory card surface
-     *  tinta / lumut .. charcoal ink primary / bamboo fiber secondary
-     *  sambal ......... persimmon seal red-orange: primary actions
-     *  kunyit ......... warm turmeric gold: official seal & highlights
-     *  garis .......... crisp woven structural borders
+     * Dapoer Malika Banyuwangi — Premium Culinary Editorial Palette
+     *  sambal / sambal-dark ... Primary Red (#D5252B) & Deep Red (#A91E25)
+     *  kartu .................. Pure White (#FFFFFF)
+     *  kertas ................. Warm Ivory (#F7F6F2)
+     *  tinta .................. Charcoal (#191919)
+     *  lumut .................. Secondary Muted (#77736F)
+     *  garis .................. Soft Gray Border (#E8E5E0)
      */
-    --color-daun: #164A3E;
-    --color-daun-soft: #E8E1D3;
-    --color-kertas: #F5F1E8;
-    --color-kartu: #FDFBF6;
-    --color-tinta: #1D1B18;
-    --color-lumut: #544D44;
-    --color-sambal: #C23814;
-    --color-sambal-dark: #9E2B0E;
-    --color-kunyit: #E9B43B;
-    --color-garis: #D7D0C2;
+    --color-sambal: #D5252B;
+    --color-sambal-dark: #A91E25;
+    --color-sambal-soft: #FDF2F2;
+    --color-sambal-border: #F5C2C4;
+
+    --color-kartu: #FFFFFF;
+    --color-kertas: #F7F6F2;
+    --color-daun: #191919;
+    --color-daun-soft: #EFECE6;
+    --color-tinta: #191919;
+    --color-lumut: #77736F;
+    --color-garis: #E8E5E0;
+    --color-kunyit: #D97706;
+
+    --color-emerald: #166534;
+    --color-emerald-soft: #ECFDF5;
+    --color-emerald-border: #BBF7D0;
 }
 
 @layer base {
@@ -47,7 +52,7 @@
     select {
         appearance: none;
         -webkit-appearance: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23544D44' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2377736F' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
         background-position: right 0.75rem center;
         background-repeat: no-repeat;
         background-size: 1rem 1rem;
@@ -60,48 +65,146 @@
     :focus-visible {
         outline: 2px solid var(--color-sambal);
         outline-offset: 3px;
-        border-radius: 4px;
+        border-radius: 6px;
     }
 
-    .on-dark :focus-visible {
-        outline-color: var(--color-kunyit);
+    .on-dark :focus-visible,
+    .on-red :focus-visible {
+        outline-color: #FFFFFF;
     }
+}
+
+@layer components {
+    /* Editorial Eyebrow with Crimson Hairline */
+    .dm-eyebrow {
+        @apply inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-lumut;
+    }
+
+    .dm-eyebrow::before {
+        content: '';
+        @apply inline-block h-[1.5px] w-6 bg-sambal;
+    }
+
+    /* Dotted culinary price leader */
+    .dm-ledger-dots {
+        flex: 1 1 auto;
+        min-width: 1.5rem;
+        border-bottom: 1px dotted #CFCAC2;
+        transform: translateY(-0.25rem);
+    }
+
+    /* Shared Public & UI Design System Primitives */
+    .dm-btn {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-all duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .dm-btn-lg {
+        @apply min-h-12 px-6 text-base;
+    }
+
+    .dm-btn-sm {
+        @apply min-h-9 px-3.5 text-xs;
+    }
+
+    .dm-btn-primary {
+        @apply bg-sambal text-white hover:bg-sambal-dark;
+    }
+
+    .dm-btn-secondary {
+        @apply border border-garis bg-kartu text-tinta hover:border-tinta hover:bg-kertas;
+    }
+
+    .dm-btn-outline-dark {
+        @apply border border-tinta bg-transparent text-tinta hover:bg-tinta hover:text-white;
+    }
+
+    .dm-btn-danger {
+        @apply border border-sambal-border bg-sambal-soft text-sambal-dark hover:bg-sambal hover:border-sambal hover:text-white;
+    }
+
+    .dm-input {
+        @apply min-h-11 w-full rounded-xl border border-garis bg-kartu px-4 text-sm text-tinta placeholder:text-lumut transition-colors focus:border-tinta focus:outline-none;
+    }
+
+    .dm-card {
+        @apply rounded-2xl border border-garis bg-kartu;
+    }
+
+    .dm-badge {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold;
+    }
+
+    .dm-badge-live {
+        @apply border border-emerald-border bg-emerald-soft text-emerald;
+    }
+
+    .dm-badge-featured {
+        @apply bg-sambal text-white tracking-wider uppercase text-[10px] font-bold;
+    }
+
+    .dm-badge-neutral {
+        @apply border border-garis bg-kertas text-lumut;
+    }
+}
+
+/* Native <dialog> confirmation modal */
+dialog.dm-dialog {
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--color-garis);
+    border-radius: 1rem;
+    background: var(--color-kartu);
+    color: var(--color-tinta);
+    width: min(26rem, calc(100vw - 2rem));
+    box-shadow: 0 24px 48px -16px rgba(25, 25, 25, 0.24);
+}
+
+dialog.dm-dialog::backdrop {
+    background: rgba(25, 25, 25, 0.52);
+    backdrop-filter: blur(3px);
 }
 
 /*
- * Hero showcase: initial load paints immediately at opacity 1 for optimal FCP/LCP;
- * entrance transitions run only after the user switches slides (`has-switched`).
+ * Hero automatic cross-fade slider:
+ * Uses CSS grid stacking (grid-area: 1/1) so all slides share exact dimensions
+ * with zero layout shift during cross-fade transitions.
  */
-[data-hero-showcase].has-switched .hero-photo {
-    animation: hero-photo-in 0.48s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+.hero-slider-stage {
+    display: grid;
 }
 
-[data-hero-showcase].has-switched .hero-name {
-    animation: hero-name-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) 0.04s both;
+.hero-slide {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1;
+    transition:
+        opacity 700ms cubic-bezier(0.22, 0.61, 0.36, 1),
+        visibility 0s linear 700ms;
 }
 
-[data-hero-showcase].has-switched .hero-rise {
-    animation: hero-rise 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) 0.08s both;
+.hero-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 2;
+    transition:
+        opacity 700ms cubic-bezier(0.22, 0.61, 0.36, 1),
+        visibility 0s linear 0s;
 }
 
-@keyframes hero-photo-in {
-    from {
-        opacity: 0;
-        transform: scale(0.97);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+.hero-slide-img {
+    transform: scale(1.03);
+    transition: transform 6000ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-@keyframes hero-name-in {
-    from {
-        transform: translateY(100%);
-    }
-    to {
-        transform: translateY(0);
-    }
+.hero-slide.is-active .hero-slide-img {
+    transform: scale(1);
+}
+
+[data-hero-showcase].has-switched .hero-slide.is-active .hero-rise {
+    animation: hero-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
 }
 
 @keyframes hero-rise {
@@ -120,10 +223,12 @@
         scroll-behavior: auto !important;
     }
 
-    .hero-photo,
-    .hero-name,
+    .hero-slide,
+    .hero-slide-img,
     .hero-rise {
-        animation: none;
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
     }
 
     *,

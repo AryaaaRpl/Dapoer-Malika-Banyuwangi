@@ -3,15 +3,31 @@
 @section('title', 'Edit Kategori')
 @section('heading', 'Edit Kategori: ' . $category->name)
 
+@section('breadcrumb')
+    <a href="{{ route('admin.dashboard') }}">Ringkasan</a>
+    <span aria-hidden="true">/</span>
+    <a href="{{ route('admin.categories.index') }}">Kategori</a>
+    <span aria-hidden="true">/</span>
+    <span class="text-tinta">{{ $category->name }}</span>
+@endsection
+
 @section('header-actions')
-    <a href="{{ route('admin.categories.index') }}" class="adm-btn adm-btn--quiet">&larr; Kembali</a>
+    <a href="{{ route('admin.categories.index') }}" class="adm-btn adm-btn--quiet">
+        <x-icon name="arrow-left" class="h-4 w-4" />
+        <span>Kembali</span>
+    </a>
 @endsection
 
 @section('content')
     <div class="adm-split">
-        <form method="POST" action="{{ route('admin.categories.update', $category) }}" class="adm-form adm-stack">
+        <form method="POST" action="{{ route('admin.categories.update', $category) }}" class="adm-form adm-stack" data-loading-form>
             @csrf
             @method('PUT')
+
+            <div class="border-b border-garis pb-4">
+                <h2 class="adm-h2">Informasi Kategori</h2>
+                <p class="adm-lede">Ubah nama, slug, deskripsi, urutan tampil, atau status publik kategori ini.</p>
+            </div>
 
             <div>
                 <label for="name" class="adm-label">Nama kategori</label>
@@ -85,7 +101,14 @@
         <aside class="adm-aside adm-stack">
             <div>
                 <h2 class="adm-h2" style="font-size: 1.0625rem;">Status Kategori</h2>
-                <p class="adm-hint">
+                <div class="mt-2.5">
+                    @if ($category->is_active)
+                        <span class="adm-status adm-status--live">Aktif</span>
+                    @else
+                        <span class="adm-status adm-status--muted">Nonaktif</span>
+                    @endif
+                </div>
+                <p class="adm-hint mt-2">
                     Menonaktifkan kategori menyembunyikan tab dan produknya di publik tanpa mengubah status produk.
                 </p>
                 <form method="POST" action="{{ route('admin.categories.toggle-active', $category) }}" class="mt-4">
@@ -97,7 +120,7 @@
                 </form>
             </div>
 
-            <div>
+            <div class="border-t border-garis pt-4">
                 <h2 class="adm-h2" style="font-size: 1.0625rem;">Hapus Kategori</h2>
                 <p class="adm-hint">
                     Hanya dapat dihapus jika tidak ada produk yang mereferensikan kategori ini.
@@ -105,7 +128,9 @@
                 <form
                     method="POST"
                     action="{{ route('admin.categories.destroy', $category) }}"
-                    onsubmit="if (! confirm('Hapus kategori &quot;{{ addslashes($category->name) }}&quot;? Tindakan ini tidak dapat dibatalkan.')) return false; this.querySelector('button[type=submit]').disabled = true;"
+                    data-confirm-title="Hapus Kategori"
+                    data-confirm-message="Hapus kategori &quot;{{ $category->name }}&quot;? Tindakan ini tidak dapat dibatalkan."
+                    data-confirm-action="Hapus Kategori"
                     class="mt-4"
                 >
                     @csrf

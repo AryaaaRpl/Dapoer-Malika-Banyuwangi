@@ -20,8 +20,8 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen flex flex-col bg-kertas font-sans text-tinta antialiased selection:bg-sambal/20 selection:text-tinta overflow-x-clip">
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-tinta focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-kertas">
+<body class="min-h-screen flex flex-col bg-kertas font-sans text-tinta antialiased selection:bg-sambal/15 selection:text-tinta overflow-x-clip">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-xl focus:bg-tinta focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white">
         Langsung ke konten utama
     </a>
 
@@ -32,5 +32,7 @@
     </main>
 
     <x-public.footer />
+
+    <x-ui.confirm-modal />
 </body>
 </html>
