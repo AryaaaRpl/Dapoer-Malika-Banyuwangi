@@ -74,7 +74,8 @@
             <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
                 {{-- Image Gallery --}}
                 <div class="lg:col-span-6">
-                    <div class="aspect-4/3 w-full overflow-hidden rounded-2xl border border-garis bg-daun-soft">
+                    <div class="rounded-2xl border border-garis bg-kartu p-2.5 sm:p-3">
+                        <div class="aspect-4/3 w-full overflow-hidden rounded-xl bg-daun-soft">
                         @if ($primaryImage !== null)
                             <img
                                 id="product-main-image"
@@ -89,6 +90,7 @@
                                 Foto menu belum tersedia
                             </div>
                         @endif
+                        </div>
                     </div>
 
                     @if (count($images) > 1)
@@ -128,7 +130,7 @@
                         {{ $product->name }}
                     </h1>
 
-                    <p class="mt-4 font-display text-3xl font-extrabold tracking-[-0.02em] text-daun">
+                    <p class="mt-4 font-display text-3xl font-extrabold tracking-[-0.02em] tabular-nums text-daun">
                         Rp {{ number_format($product->price, 0, ',', '.') }}
                     </p>
 
@@ -136,7 +138,7 @@
                         {!! nl2br(e($product->description)) !!}
                     </div>
 
-                    <form method="POST" action="{{ route('cart.items.store') }}" class="mt-8 rounded-xl border border-garis bg-white p-5">
+                    <form method="POST" action="{{ route('cart.items.store') }}" class="mt-8 rounded-2xl border border-garis bg-kartu p-5">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
 
@@ -154,7 +156,7 @@
                                 >
                             </div>
 
-                            <button type="submit" class="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-sambal px-6 text-sm font-semibold text-white transition-colors hover:bg-sambal-dark">
+                            <button type="submit" class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-sambal px-6 text-sm font-semibold text-white transition-colors hover:bg-sambal-dark">
                                 + Tambah ke keranjang
                             </button>
                         </div>
@@ -188,8 +190,8 @@
                                 $relImageUrl = $related->resolvePrimaryImageUrl();
                             @endphp
                             <li>
-                                <article class="flex h-full flex-col rounded-xl border border-garis bg-white p-4">
-                                    <a href="{{ route('products.show', $related->slug) }}" class="block aspect-4/3 overflow-hidden rounded-lg bg-daun-soft">
+                                <article class="flex h-full flex-col rounded-2xl border border-garis bg-kartu p-4 transition-colors hover:border-tinta/45">
+                                    <a href="{{ route('products.show', $related->slug) }}" class="block aspect-4/3 overflow-hidden rounded-xl bg-daun-soft">
                                         @if ($relImageUrl !== null)
                                             <img src="{{ $relImageUrl }}" alt="{{ $relImage?->alt_text ?? $related->name }}" loading="lazy" class="h-full w-full object-cover">
                                         @endif
@@ -197,7 +199,7 @@
                                     <h3 class="mt-3 font-display text-lg font-bold text-tinta">
                                         <a href="{{ route('products.show', $related->slug) }}" class="hover:text-sambal">{{ $related->name }}</a>
                                     </h3>
-                                    <p class="mt-2 font-display text-lg font-bold text-daun">
+                                    <p class="mt-2 font-display text-lg font-bold tabular-nums text-daun">
                                         Rp {{ number_format($related->price, 0, ',', '.') }}
                                     </p>
                                 </article>

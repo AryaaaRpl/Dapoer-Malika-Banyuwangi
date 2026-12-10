@@ -62,7 +62,8 @@ class AdminWhatsAppManagementTest extends TestCase
 
         $this->get(route('admin.whatsapp-templates.index'))
             ->assertOk()
-            ->assertSee('order');
+            ->assertSee('Pesanan Pelanggan')
+            ->assertSee('Belum ada template untuk jenis pesan ini.');
 
         // Reject invalid placeholder / executable Blade syntax
         $this->post(route('admin.whatsapp-templates.store'), [
@@ -448,6 +449,20 @@ class AdminWhatsAppManagementTest extends TestCase
             'is_active' => true,
         ]);
 
+        // Ordinary duplicate template name is rejected by FormRequest validation
+        $ordinaryDuplicate = $this->from(route('admin.whatsapp-templates.create'))
+            ->post(route('admin.whatsapp-templates.store'), [
+                'context_id' => $orderContext->id,
+                'name' => 'Order Normal',
+                'body' => 'Pesanan {{business_name}}: {{order_items}} ({{order_total}})',
+            ]);
+
+        $ordinaryDuplicate->assertRedirect(route('admin.whatsapp-templates.create'))
+            ->assertSessionHasErrors([
+                'name' => 'Nama template ini sudah digunakan untuk jenis pesan yang sama. Gunakan nama lain.',
+            ])
+            ->assertSessionHasInput('name', 'Order Normal');
+
         // Simulate concurrent duplicate insert arriving after FormRequest validation passes
         $raceTriggered = false;
         WhatsAppTemplate::creating(function (WhatsAppTemplate $model) use (&$raceTriggered): void {
@@ -475,7 +490,42 @@ class AdminWhatsAppManagementTest extends TestCase
         $response->assertRedirect(route('admin.whatsapp-templates.create'))
             ->assertSessionHasErrors([
                 'name' => 'Nama template ini sudah digunakan untuk jenis pesan yang sama. Gunakan nama lain.',
+            ])
+            ->assertSessionHasInput('name', 'Order Balapan')
+            ->assertSessionHasInput('body', 'Pesanan {{business_name}}: {{order_items}} ({{order_total}})');
+
+        $nameError = session('errors')->first('name');
+        $this->assertStringNotContainsString('SQLSTATE', $nameError);
+        $this->assertStringNotContainsString('uq_wa_templates_context_name', $nameError);
+        $this->assertStringNotContainsString('UNIQUE constraint', $nameError);
+    }
+
+    public function test_store_converts_mysql_duplicate_name_query_exception_into_safe_validation_error(): void
+    {
+        $this->seed(WhatsAppTemplateContextSeeder::class);
+        $this->actingAsLocalDevAdmin();
+
+        $orderContext = WhatsAppTemplateContext::query()->where('context_key', 'order')->firstOrFail();
+
+        WhatsAppTemplate::creating(function (): void {
+            $pdoException = new \PDOException("SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '1-Order MySQL' for key 'whatsapp_templates.uq_wa_templates_context_name'");
+            $pdoException->errorInfo = ['23000', 1062, "Duplicate entry '1-Order MySQL' for key 'whatsapp_templates.uq_wa_templates_context_name'"];
+
+            throw new QueryException('mysql', 'insert into `whatsapp_templates` ...', [], $pdoException);
+        });
+
+        $response = $this->from(route('admin.whatsapp-templates.create'))
+            ->post(route('admin.whatsapp-templates.store'), [
+                'context_id' => $orderContext->id,
+                'name' => 'Order MySQL',
+                'body' => 'Pesanan {{business_name}}: {{order_items}} ({{order_total}})',
             ]);
+
+        $response->assertRedirect(route('admin.whatsapp-templates.create'))
+            ->assertSessionHasErrors([
+                'name' => 'Nama template ini sudah digunakan untuk jenis pesan yang sama. Gunakan nama lain.',
+            ])
+            ->assertSessionHasInput('name', 'Order MySQL');
     }
 
     public function test_store_does_not_swallow_unrelated_database_exceptions(): void
@@ -498,6 +548,30 @@ class AdminWhatsAppManagementTest extends TestCase
         $this->post(route('admin.whatsapp-templates.store'), [
             'context_id' => $orderContext->id,
             'name' => 'Order Gagal DB',
+            'body' => 'Pesanan {{business_name}}: {{order_items}} ({{order_total}})',
+        ]);
+    }
+
+    public function test_store_rethrows_unrelated_sqlstate_23000_integrity_exceptions(): void
+    {
+        $this->seed(WhatsAppTemplateContextSeeder::class);
+        $this->actingAsLocalDevAdmin();
+
+        $orderContext = WhatsAppTemplateContext::query()->where('context_key', 'order')->firstOrFail();
+
+        WhatsAppTemplate::creating(function (): void {
+            $pdoException = new \PDOException("SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '1' for key 'whatsapp_templates.uq_wa_templates_active_context'");
+            $pdoException->errorInfo = ['23000', 1062, "Duplicate entry '1' for key 'whatsapp_templates.uq_wa_templates_active_context'"];
+
+            throw new QueryException('mysql', 'insert into `whatsapp_templates` ...', [], $pdoException);
+        });
+
+        $this->withoutExceptionHandling();
+        $this->expectException(QueryException::class);
+
+        $this->post(route('admin.whatsapp-templates.store'), [
+            'context_id' => $orderContext->id,
+            'name' => 'Order Integritas Lain',
             'body' => 'Pesanan {{business_name}}: {{order_items}} ({{order_total}})',
         ]);
     }

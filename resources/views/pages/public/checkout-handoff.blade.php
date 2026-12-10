@@ -9,7 +9,7 @@
 @section('content')
     <section class="bg-kertas py-10 sm:py-16">
         <div class="mx-auto max-w-3xl px-5 sm:px-8">
-            <div class="rounded-2xl border border-garis bg-white p-6 sm:p-10">
+            <div class="rounded-2xl border border-garis bg-kartu p-6 sm:p-10">
                 <span class="inline-flex items-center gap-2 rounded-full bg-daun-soft px-3.5 py-1.5 text-xs font-semibold text-daun">
                     Siap dikirim ke WhatsApp resmi
                 </span>
@@ -38,7 +38,7 @@
 
                     <div class="mt-3 flex items-center justify-between border-t border-garis pt-3">
                         <span class="text-sm font-bold text-tinta">Total Harga</span>
-                        <span class="font-display text-2xl font-extrabold text-daun">{{ $summary->subtotalFormatted() }}</span>
+                        <span class="font-display text-2xl font-extrabold tabular-nums text-daun">{{ $summary->subtotalFormatted() }}</span>
                     </div>
                 </div>
 
@@ -54,13 +54,13 @@
                         href="{{ $whatsappUrl }}"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex min-h-12 flex-1 items-center justify-center rounded-lg bg-sambal px-7 text-base font-semibold text-white transition-colors hover:bg-sambal-dark"
+                        class="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-sambal px-7 text-base font-semibold text-white transition-colors hover:bg-sambal-dark"
                     >
                         Buka WhatsApp Sekarang
                     </a>
                     <a
                         href="{{ route('cart.index') }}"
-                        class="inline-flex min-h-12 items-center justify-center rounded-lg border border-garis bg-white px-6 text-sm font-semibold text-tinta transition-colors hover:border-tinta"
+                        class="inline-flex min-h-12 items-center justify-center rounded-xl border border-garis bg-kertas px-6 text-sm font-semibold text-tinta transition-colors hover:border-tinta"
                     >
                         Kembali ke keranjang
                     </a>

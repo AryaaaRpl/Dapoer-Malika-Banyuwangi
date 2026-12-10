@@ -11,8 +11,7 @@
         <div class="mx-auto max-w-7xl px-5 sm:px-8">
             <div class="flex flex-wrap items-end justify-between gap-4 border-b border-garis pb-6">
                 <div>
-                    <p class="text-sm font-semibold uppercase tracking-widest text-daun">Pemesanan</p>
-                    <h1 class="mt-1 font-display text-3xl font-extrabold tracking-[-0.03em] text-tinta sm:text-5xl">
+                    <h1 class="font-display text-3xl font-extrabold tracking-[-0.03em] text-tinta sm:text-5xl">
                         Keranjang Belanja
                     </h1>
                 </div>
@@ -45,7 +44,7 @@
             @endif
 
             @if ($summary->isEmpty())
-                <div class="mt-8 rounded-2xl border border-garis bg-white p-8 text-center sm:p-14">
+                <div class="mt-8 rounded-2xl border border-garis bg-kartu p-8 text-center sm:p-14">
                     <h2 class="font-display text-2xl font-bold tracking-[-0.02em] text-tinta">
                         Keranjang belanja masih kosong
                     </h2>
@@ -71,7 +70,7 @@
                     <div class="space-y-4 lg:col-span-8">
                         @foreach ($summary->items as $item)
                             <article @class([
-                                'flex flex-col gap-4 rounded-xl border bg-white p-4 sm:flex-row sm:items-center sm:justify-between',
+                                'flex flex-col gap-4 rounded-2xl border bg-kartu p-4 sm:flex-row sm:items-center sm:justify-between',
                                 'border-garis' => $item->isEligible,
                                 'border-sambal/50 bg-sambal/5' => ! $item->isEligible,
                             ])>
@@ -124,7 +123,7 @@
                                                 min="0"
                                                 class="min-h-11 w-20 rounded-lg border border-garis bg-kertas px-3 text-sm font-semibold text-tinta focus:border-daun focus:outline-none"
                                             >
-                                            <button type="submit" class="inline-flex min-h-11 items-center rounded-lg border border-garis bg-white px-3 text-xs font-semibold text-tinta transition-colors hover:border-tinta">
+                                            <button type="submit" class="inline-flex min-h-11 items-center rounded-xl border border-garis bg-kertas px-3 text-xs font-semibold text-tinta transition-colors hover:border-tinta">
                                                 Ubah
                                             </button>
                                         </form>
@@ -154,7 +153,7 @@
 
                     {{-- Checkout Summary --}}
                     <aside class="lg:col-span-4">
-                        <div class="rounded-2xl border border-garis bg-white p-6">
+                        <div class="rounded-2xl border border-garis bg-kartu p-6">
                             <h2 class="font-display text-xl font-extrabold tracking-[-0.02em] text-tinta">
                                 Ringkasan Pesanan
                             </h2>
@@ -203,7 +202,7 @@
                                 <button
                                     type="submit"
                                     @disabled(! $summary->canCheckout() || ! $whatsappConfigured)
-                                    class="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-sambal px-6 text-sm font-semibold text-white transition-colors hover:bg-sambal-dark disabled:cursor-not-allowed disabled:bg-garis disabled:text-lumut"
+                                    class="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-sambal px-6 text-sm font-semibold text-white transition-colors hover:bg-sambal-dark disabled:cursor-not-allowed disabled:bg-garis disabled:text-lumut"
                                 >
                                     Pesan via WhatsApp
                                 </button>

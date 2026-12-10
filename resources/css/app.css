@@ -5,41 +5,49 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    /* Type: Bricolage Grotesque for display, Instrument Sans for everything else. */
-    --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    /* Type: Archivo for display headers and prices, Albert Sans for UI & body copy. */
+    --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Albert Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
     /*
-     * Colour roles
-     *  daun ........... pandan green: structure, dark bands
-     *  daun-soft ...... pale green surface
-     *  kertas ......... page paper
-     *  tinta / lumut .. text primary / secondary
-     *  sambal ......... chili red: actions only
-     *  kunyit ......... turmeric: status markers only
-     *  garis .......... borders
+     * Colour roles (Besek Bambu & Segel Persimon)
+     *  daun ........... deep jade-moss: contrast bands & structured surfaces
+     *  daun-soft ...... warm woven bamboo tint
+     *  kertas ......... sunlit bamboo ground
+     *  kartu .......... clean ivory card surface
+     *  tinta / lumut .. charcoal ink primary / bamboo fiber secondary
+     *  sambal ......... persimmon seal red-orange: primary actions
+     *  kunyit ......... warm turmeric gold: official seal & highlights
+     *  garis .......... crisp woven structural borders
      */
-    --color-daun: #123524;
-    --color-daun-soft: #E5ECDE;
-    --color-kertas: #F6F8F2;
-    --color-tinta: #0F1F17;
-    --color-lumut: #44574B;
-    --color-sambal: #D7261E;
-    --color-sambal-dark: #B01D17;
-    --color-kunyit: #F2B705;
-    --color-garis: #CFD8C6;
+    --color-daun: #164A3E;
+    --color-daun-soft: #E8E1D3;
+    --color-kertas: #F5F1E8;
+    --color-kartu: #FDFBF6;
+    --color-tinta: #1D1B18;
+    --color-lumut: #544D44;
+    --color-sambal: #C23814;
+    --color-sambal-dark: #9E2B0E;
+    --color-kunyit: #E9B43B;
+    --color-garis: #D7D0C2;
 }
 
 @layer base {
     html {
-        scroll-padding-top: 5rem;
+        scroll-padding-top: 5.5rem;
+        scrollbar-color: var(--color-lumut) var(--color-kertas);
+        accent-color: var(--color-sambal);
+    }
+
+    body {
+        caret-color: var(--color-sambal);
     }
 
     select {
         appearance: none;
         -webkit-appearance: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2344574B' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23544D44' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
         background-position: right 0.75rem center;
         background-repeat: no-repeat;
         background-size: 1rem 1rem;
@@ -60,102 +68,36 @@
     }
 }
 
-@layer components {
-    /* Thermal-receipt slip: sawtooth bottom edge, "printed" once on load. */
-    .nota {
-        --tilt: 0deg;
-        --tooth: 12px;
-        -webkit-mask:
-            linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
-            conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
-        mask:
-            linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
-            conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
-        animation: nota-print 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    }
-
-    @media (min-width: 1024px) {
-        .nota {
-            --tilt: 2.5deg;
-            transform: rotate(var(--tilt));
-        }
-    }
-
-    /* Receipt row: label ........ value (dt grows a dotted leader) */
-    .leader-dt {
-        display: flex;
-        flex: 1 1 auto;
-        align-items: baseline;
-        gap: 0.5rem;
-    }
-
-    .leader-dt::after {
-        content: '';
-        flex: 1 1 auto;
-        border-bottom: 2px dotted currentColor;
-        opacity: 0.35;
-        transform: translateY(-0.2em);
-    }
-
-    .barcode {
-        height: 34px;
-        background: repeating-linear-gradient(
-            90deg,
-            var(--color-tinta) 0 2px,
-            transparent 2px 4px,
-            var(--color-tinta) 4px 5px,
-            transparent 5px 8px,
-            var(--color-tinta) 8px 11px,
-            transparent 11px 13px
-        );
-    }
-}
-
-@keyframes nota-print {
-    from {
-        opacity: 0;
-        clip-path: inset(0 0 100% 0);
-        transform: translateY(-20px) rotate(var(--tilt));
-    }
-    to {
-        opacity: 1;
-        clip-path: inset(0 0 0 0);
-        transform: translateY(0) rotate(var(--tilt));
-    }
-}
-
 /*
  * Hero showcase: initial load paints immediately at opacity 1 for optimal FCP/LCP;
- * entrance animations run only after the user switches slides (`has-switched`).
+ * entrance transitions run only after the user switches slides (`has-switched`).
  */
 [data-hero-showcase].has-switched .hero-photo {
-    animation: hero-photo-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: hero-photo-in 0.48s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 [data-hero-showcase].has-switched .hero-name {
-    animation: hero-name-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.04s both;
+    animation: hero-name-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) 0.04s both;
 }
 
 [data-hero-showcase].has-switched .hero-rise {
-    animation: hero-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+    animation: hero-rise 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) 0.08s both;
 }
 
 @keyframes hero-photo-in {
     from {
         opacity: 0;
-        clip-path: circle(0% at 50% 50%);
-        transform: scale(0.94);
+        transform: scale(0.97);
     }
     to {
         opacity: 1;
-        clip-path: circle(75% at 50% 50%);
         transform: scale(1);
     }
 }
 
 @keyframes hero-name-in {
     from {
-        transform: translateY(105%);
+        transform: translateY(100%);
     }
     to {
         transform: translateY(0);
@@ -165,7 +107,7 @@
 @keyframes hero-rise {
     from {
         opacity: 0;
-        transform: translateY(12px);
+        transform: translateY(10px);
     }
     to {
         opacity: 1;
@@ -178,7 +120,6 @@
         scroll-behavior: auto !important;
     }
 
-    .nota,
     .hero-photo,
     .hero-name,
     .hero-rise {

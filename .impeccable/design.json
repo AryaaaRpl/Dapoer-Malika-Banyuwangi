@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T03:27:00Z",
+  "title": "Design System: Dapoer Malika Banyuwangi",
+  "extensions": {
+    "colorMeta": {
+      "bambu-ground": {
+        "role": "neutral",
+        "displayName": "Anyaman Bambu Terang",
+        "canonical": "#F5F1E8",
+        "tonalRamp": ["#242018", "#3F382B", "#5E5442", "#82765E", "#A6997F", "#CAC0AA", "#E5DED0", "#F5F1E8"]
+      },
+      "bambu-warm": {
+        "role": "neutral",
+        "displayName": "Anyaman Bambu Hangat",
+        "canonical": "#E8E1D3",
+        "tonalRamp": ["#242018", "#3D3529", "#5C5140", "#7D7059", "#A1937B", "#C4B9A2", "#DDD5C4", "#E8E1D3"]
+      },
+      "ivory-card": {
+        "role": "neutral",
+        "displayName": "Gading Kartu",
+        "canonical": "#FDFBF6",
+        "tonalRamp": ["#26231C", "#423D32", "#615A4C", "#837B6A", "#A79E8D", "#CCC5B7", "#ECE7DC", "#FDFBF6"]
+      },
+      "jade-deep": {
+        "role": "secondary",
+        "displayName": "Jade Banyuwangi",
+        "canonical": "#164A3E",
+        "tonalRamp": ["#0A241E", "#164A3E", "#216958", "#2F8A74", "#49A890", "#78C2AF", "#AEDCD0", "#E3F3EE"]
+      },
+      "charcoal-ink": {
+        "role": "neutral",
+        "displayName": "Tinta Arang",
+        "canonical": "#1D1B18",
+        "tonalRamp": ["#1D1B18", "#34312C", "#4F4A43", "#6C665E", "#8E877E", "#B2ACA4", "#D5D0CA", "#EFECE8"]
+      },
+      "bamboo-fiber": {
+        "role": "neutral",
+        "displayName": "Serat Bambu",
+        "canonical": "#544D44",
+        "tonalRamp": ["#1E1B18", "#38332D", "#544D44", "#70685D", "#8F8679", "#B0A89C", "#D2CCC3", "#EEERE9"]
+      },
+      "persimmon-seal": {
+        "role": "primary",
+        "displayName": "Segel Persimon",
+        "canonical": "#C23814",
+        "tonalRamp": ["#4A1205", "#761E08", "#9E2B0E", "#C23814", "#DB5B36", "#E88464", "#F2B29C", "#FCE6DF"]
+      },
+      "persimmon-deep": {
+        "role": "primary",
+        "displayName": "Segel Persimon Gelap",
+        "canonical": "#9E2B0E",
+        "tonalRamp": ["#3C0E03", "#681906", "#9E2B0E", "#C23814", "#DB5B36", "#E88464", "#F2B29C", "#FCE6DF"]
+      },
+      "kunyit-gold": {
+        "role": "tertiary",
+        "displayName": "Kunyit Matang",
+        "canonical": "#E9B43B",
+        "tonalRamp": ["#3F2C06", "#6A4B0C", "#986D14", "#C6911E", "#E9B43B", "#F0C96D", "#F6DF9F", "#FCF5DE"]
+      },
+      "woven-rule": {
+        "role": "neutral",
+        "displayName": "Garis Anyaman",
+        "canonical": "#D7D0C2",
+        "tonalRamp": ["#26231E", "#423D34", "#615A4F", "#827A6C", "#A59D8E", "#C2BAAA", "#D7D0C2", "#F2EFE8"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Archivo Display",
+        "purpose": "Hero product headlines, page section titles, and tabular price readouts."
+      },
+      "body": {
+        "displayName": "Albert Sans",
+        "purpose": "Product descriptions, navigation links, WhatsApp instructions, and control labels."
+      }
+    },
+    "motion": [
+      {
+        "name": "hero-switch-ease",
+        "value": "cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Slide reveal when visitors switch hero menu tabs."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Seal Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action CTA for WhatsApp orders, cart additions, and menu detail actions.",
+      "html": "<a href=\"#\" class=\"ds-btn-primary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/></svg><span>Tanya &amp; pesan via WhatsApp</span></a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding: 0 1.5rem; border-radius: 12px; background-color: #C23814; color: #FFFFFF; font-family: 'Albert Sans', sans-serif; font-size: 1rem; font-weight: 600; text-decoration: none; transition: background-color 0.15s ease; } .ds-btn-primary:hover { background-color: #9E2B0E; } .ds-btn-primary:focus-visible { outline: 2px solid #C23814; outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Ink Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined secondary action button paired alongside primary seal CTAs.",
+      "html": "<a href=\"#\" class=\"ds-btn-secondary\">Jelajahi katalog</a>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding: 0 1.5rem; border-radius: 12px; border: 1px solid #1D1B18; background-color: #FDFBF6; color: #1D1B18; font-family: 'Albert Sans', sans-serif; font-size: 1rem; font-weight: 600; text-decoration: none; transition: background-color 0.15s ease, color 0.15s ease; } .ds-btn-secondary:hover { background-color: #1D1B18; color: #FDFBF6; } .ds-btn-secondary:focus-visible { outline: 2px solid #C23814; outline-offset: 3px; }"
+    },
+    {
+      "name": "Besek Menu Card",
+      "kind": "card",
+      "refersTo": "card-besek",
+      "description": "Precision-framed menu card with single 1px woven border, unobstructed media slot, status chip, and tabular price.",
+      "html": "<article class=\"ds-card-besek\"><div class=\"ds-card-media\">Foto Menu</div><div class=\"ds-card-body\"><div class=\"ds-card-meta\"><span class=\"ds-card-cat\">Makanan Catering</span><span class=\"ds-chip-avail\"><span class=\"ds-chip-dot\"></span>Tersedia</span></div><h3 class=\"ds-card-title\">Nasi Tempong Khas</h3><div class=\"ds-card-foot\"><span class=\"ds-card-price\">Rp 15.000</span><span class=\"ds-card-link\">Lihat detail</span></div></div></article>",
+      "css": ".ds-card-besek { display: flex; flex-direction: column; border-radius: 16px; border: 1px solid #D7D0C2; background-color: #F5F1E8; padding: 12px; color: #1D1B18; font-family: 'Albert Sans', sans-serif; transition: border-color 0.2s ease; } .ds-card-besek:hover { border-color: rgba(29,27,24,0.45); } .ds-card-media { aspect-ratio: 4 / 3; border-radius: 12px; background-color: #E8E1D3; display: grid; place-items: center; color: #544D44; font-size: 0.875rem; font-weight: 500; } .ds-card-body { padding: 14px 8px 6px; } .ds-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-card-cat { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #544D44; } .ds-chip-avail { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 9999px; background-color: #E8E1D3; color: #164A3E; font-size: 12px; font-weight: 600; } .ds-chip-dot { width: 6px; height: 6px; border-radius: 9999px; background-color: #164A3E; } .ds-card-title { margin: 8px 0 0; font-family: 'Archivo', sans-serif; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; color: #1D1B18; } .ds-card-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid #D7D0C2; display: flex; align-items: center; justify-content: space-between; } .ds-card-price { font-family: 'Archivo', sans-serif; font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #1D1B18; } .ds-card-link { padding: 8px 14px; border-radius: 12px; background-color: #C23814; color: #FFFFFF; font-size: 0.875rem; font-weight: 600; }"
+    },
+    {
+      "name": "Hero Switcher Pill",
+      "kind": "chip",
+      "description": "Numbered menu selector tab along the hero baseline rail.",
+      "html": "<button type=\"button\" class=\"ds-hero-tab\" aria-pressed=\"true\"><span class=\"ds-hero-idx\">01</span><span>Nasi Pecel</span></button>",
+      "css": ".ds-hero-tab { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 16px; border-radius: 12px; border: 1px solid #164A3E; background-color: #164A3E; color: #F5F1E8; font-family: 'Albert Sans', sans-serif; font-size: 0.75rem; font-weight: 600; cursor: pointer; } .ds-hero-idx { font-family: 'Archivo', sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; color: #E9B43B; } .ds-hero-tab[aria-pressed=\"false\"] { border-color: #D7D0C2; background-color: #FDFBF6; color: #1D1B18; } .ds-hero-tab[aria-pressed=\"false\"] .ds-hero-idx { color: #C23814; }"
+    },
+    {
+      "name": "Public Search Input",
+      "kind": "input",
+      "description": "Single-line bordered search field on warm ivory ground.",
+      "html": "<input type=\"search\" class=\"ds-input\" placeholder=\"Cari nama atau deskripsi menu...\">",
+      "css": ".ds-input { min-height: 44px; width: 100%; padding: 0 16px; border-radius: 12px; border: 1px solid #D7D0C2; background-color: #FDFBF6; color: #1D1B18; font-family: 'Albert Sans', sans-serif; font-size: 0.875rem; caret-color: #C23814; } .ds-input::placeholder { color: #544D44; } .ds-input:focus { outline: none; border-color: #164A3E; }"
+    },
+    {
+      "name": "Ledger Top Navigation",
+      "kind": "nav",
+      "description": "Sticky woven-bamboo top bar with inline underlined links and cart counter.",
+      "html": "<header class=\"ds-header\"><span class=\"ds-brand\">Dapoer Malika</span><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Katalog</a><a href=\"#\">Cara pesan</a><a href=\"#\">Tentang</a></nav></header>",
+      "css": ".ds-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; border-bottom: 1px solid #D7D0C2; background-color: rgba(245,241,232,0.95); font-family: 'Albert Sans', sans-serif; } .ds-brand { font-family: 'Archivo', sans-serif; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; color: #1D1B18; } .ds-nav { display: flex; gap: 24px; font-size: 0.875rem; font-weight: 600; } .ds-nav a { color: rgba(29,27,24,0.8); text-decoration: none; } .ds-nav a[aria-current=\"page\"] { color: #C23814; text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Kemasan Besek Bambu & Segel Persimon",
+    "overview": "Sistem visual publik Dapoer Malika Banyuwangi terinspirasi dari kemasan besek bambu katering modern dan papan label dapur resmi yang rapi. Permukaan utama selalu terang di atas warna anyaman bambu muda (#F5F1E8), dipadukan kartu gading (#FDFBF6), pembatas garis anyaman (#D7D0C2), serta satu pita kontras hijau jade tua (#164A3E) agar alur membaca harga dan ketersediaan stok terasa jernih sebelum pelanggan menghubungi WhatsApp.\n\nSistem ini secara sadar menolak hero hijau-gelap berarsitektur lengkung dengan stiker foto mengambang, efek kaca dekoratif, bayangan ganda (border + box-shadow), maupun label eyebrow di atas heading. Setiap permukaan disusun rata dengan garis aturan presisi dan tipografi geometris lugas.",
+    "keyCharacteristics": [
+      "Latar terang anyaman bambu (#F5F1E8) berselang-seling dengan pita bambu hangat (#E8E1D3), kartu gading (#FDFBF6), dan band kontras hijau jade (#164A3E).",
+      "Tipografi tegas Archivo untuk judul dan angka harga (tabular-nums), berpasangan dengan Albert Sans untuk keterbacaan deskripsi.",
+      "Elevasi datar berbasis bingkai 1px (#D7D0C2) tanpa tumpukan bayangan kabur.",
+      "Foto hidangan selalu tampil utuh dalam bingkai sudut presisi (12px-16px) tanpa overlay teks atau stiker yang menutupi makanan."
+    ],
+    "rules": [
+      {
+        "name": "The Segel Persimon Rule",
+        "body": "Warna segel #C23814 hanya dipakai untuk tindakan konversi utama dan status navigasi aktif agar hierarki aksi tetap terbaca seketika.",
+        "section": "colors"
+      },
+      {
+        "name": "The Direct Heading Rule",
+        "body": "Dilarang menempatkan teks kicker/eyebrow di atas heading (h1, h2, h3); metadata atau kategori selalu mengikuti di bawah atau di samping judul.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Price Rule",
+        "body": "Seluruh nominal harga dan angka penghitung item wajib memakai tabular-nums agar kolom daftar menu sejajar rapi.",
+        "section": "typography"
+      },
+      {
+        "name": "The Single-Elevation Rule",
+        "body": "Gunakan border 1px atau perbedaan warna blok latar sebagai penanda batas kartu; jangan menggabungkan border tipis dengan box-shadow menyebar pada elemen yang sama.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do jaga foto menu tampil bersih di dalam bingkai 12px-16px tanpa stiker melayang yang menutupi hidangan.",
+      "Do pertahankan warna aksi #C23814 khusus pada tombol konversi utama (WhatsApp, Lihat detail, + Tambah ke keranjang).",
+      "Do gunakan tabular-nums pada seluruh nominal Rupiah dan angka penghitung."
+    ],
+    "donts": [
+      "Don't tambahkan label kicker/eyebrow di atas elemen heading (h1, h2, h3).",
+      "Don't gabungkan 1px border dengan box-shadow besar pada kartu atau modal.",
+      "Don't gunakan font daftar klise (Inter, Instrument Sans, Bricolage Grotesque, Plus Jakarta Sans) atau ubah token panel admin (.adm--terracotta) di resources/css/admin.css."
+    ]
+  }
+}

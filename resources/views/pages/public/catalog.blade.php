@@ -12,11 +12,10 @@
 @section('content')
     <section class="on-dark bg-daun py-12 text-kertas sm:py-16">
         <div class="mx-auto max-w-7xl px-5 sm:px-8">
-            <p class="text-sm font-semibold uppercase tracking-widest text-kunyit">Katalog</p>
-            <h1 class="mt-2 font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-5xl">
+            <h1 class="font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-5xl">
                 {{ $activeCategory ? $activeCategory->name : 'Katalog Menu' }}
             </h1>
-            <p class="mt-3 max-w-2xl text-base leading-relaxed text-kertas/80">
+            <p class="mt-3 max-w-2xl text-base leading-relaxed text-kertas/85">
                 Harga dan ketersediaan menu dikelola langsung oleh pengelola Dapoer Malika Banyuwangi. Tambahkan menu ke keranjang lalu kirim pesanan lewat WhatsApp.
             </p>
         </div>
@@ -46,7 +45,7 @@
                         @class([
                             'inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors',
                             'bg-daun text-kertas' => $selectedCategorySlug === '',
-                            'border border-garis bg-white text-tinta hover:border-tinta' => $selectedCategorySlug !== '',
+                            'border border-garis bg-kartu text-tinta hover:border-tinta' => $selectedCategorySlug !== '',
                         ])
                     >
                         Semua Menu
@@ -59,7 +58,7 @@
                             @class([
                                 'inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors',
                                 'bg-daun text-kertas' => $selectedCategorySlug === $category->slug,
-                                'border border-garis bg-white text-tinta hover:border-tinta' => $selectedCategorySlug !== $category->slug,
+                                'border border-garis bg-kartu text-tinta hover:border-tinta' => $selectedCategorySlug !== $category->slug,
                             ])
                         >
                             {{ $category->name }}
@@ -79,7 +78,7 @@
                         value="{{ $searchQuery }}"
                         maxlength="100"
                         placeholder="Cari nama atau deskripsi menu..."
-                        class="min-h-11 w-full rounded-lg border border-garis bg-white px-4 text-sm text-tinta placeholder:text-lumut focus:border-daun focus:outline-none"
+                        class="min-h-11 w-full rounded-xl border border-garis bg-kartu px-4 text-sm text-tinta placeholder:text-lumut focus:border-daun focus:outline-none"
                     >
                     <button type="submit" class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-tinta px-5 text-sm font-semibold text-kertas transition-colors hover:bg-daun">
                         Cari
@@ -89,7 +88,7 @@
 
             {{-- Product Grid --}}
             @if ($products->isEmpty())
-                <div class="mt-10 rounded-2xl border border-garis bg-white p-8 text-center sm:p-12">
+                <div class="mt-10 rounded-2xl border border-garis bg-kartu p-8 text-center sm:p-12">
                     <h2 class="font-display text-2xl font-bold tracking-[-0.02em] text-tinta">
                         Menu tidak ditemukan
                     </h2>
@@ -110,8 +109,8 @@
                             $imageUrl = $product->resolvePrimaryImageUrl();
                         @endphp
                         <li class="group">
-                            <article class="flex h-full flex-col rounded-xl border border-garis bg-white p-3 sm:p-4">
-                                <a href="{{ route('products.show', $product->slug) }}" class="block aspect-4/3 w-full overflow-hidden rounded-lg bg-daun-soft">
+                            <article class="flex h-full flex-col rounded-2xl border border-garis bg-kartu p-3 transition-colors hover:border-tinta/45 sm:p-4">
+                                <a href="{{ route('products.show', $product->slug) }}" class="block aspect-4/3 w-full overflow-hidden rounded-xl bg-daun-soft">
                                     @if ($imageUrl !== null)
                                         <img
                                             src="{{ $imageUrl }}"
@@ -151,7 +150,7 @@
 
                                     <div class="mt-auto pt-4">
                                         <div class="flex items-center justify-between gap-4 border-t border-garis pt-4">
-                                            <p class="font-display text-xl font-bold tracking-[-0.02em] text-tinta">
+                                            <p class="font-display text-xl font-bold tracking-[-0.02em] tabular-nums text-tinta">
                                                 Rp {{ number_format($product->price, 0, ',', '.') }}
                                             </p>
                                             <a href="{{ route('products.show', $product->slug) }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-sambal underline underline-offset-4 hover:text-sambal-dark">
@@ -163,7 +162,7 @@
                                             @csrf
                                             <input type="hidden" name="product_id" value="{{ $product->id }}">
                                             <input type="hidden" name="quantity" value="1">
-                                            <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-sambal px-4 text-sm font-semibold text-white transition-colors hover:bg-sambal-dark">
+                                            <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-sambal px-4 text-sm font-semibold text-white transition-colors hover:bg-sambal-dark">
                                                 + Tambah ke keranjang
                                             </button>
                                         </form>
