@@ -2,10 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
+use App\Models\Product;
 use App\Models\WhatsAppTemplate;
 use App\Models\WhatsAppTemplateContext;
+use App\Services\WhatsApp\WhatsAppCustomerInput;
+use App\Services\WhatsApp\WhatsAppLinkGenerator;
+use App\Services\WhatsApp\WhatsAppProductProviderInterface;
+use App\Services\WhatsApp\WhatsAppProductSnapshot;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
 use Tests\TestCase;
 
 class PublicLandingPageTest extends TestCase
@@ -96,5 +105,157 @@ class PublicLandingPageTest extends TestCase
         $response->assertOk();
         $response->assertSee('WhatsApp segera tersedia');
         $response->assertDontSee('https://wa.me/', false);
+    }
+
+    public function test_landing_page_featured_product_cta_matches_whatsapp_link_generator_parity(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', '6281234567890');
+        Config::set('whatsapp.business_name', 'Dapoer Malika Banyuwangi');
+
+        $productCtx = WhatsAppTemplateContext::factory()->create(['context_key' => 'product_inquiry']);
+        WhatsAppTemplate::factory()->active()->for($productCtx, 'context')->create([
+            'body' => 'Tanya {{product_name}} ({{product_price}})',
+        ]);
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $product = Product::factory()->for($category, 'category')->published()->create([
+            'name' => 'Ayam Kesrut Spesial',
+            'price' => 32000,
+            'is_featured' => true,
+            'is_available' => true,
+        ]);
+
+        $expected = app(WhatsAppLinkGenerator::class)->generate(
+            context: 'product_inquiry',
+            input: new WhatsAppCustomerInput(productId: $product->id),
+            allowPending: true,
+            allowConditional: true,
+        );
+
+        $this->assertTrue($expected->isSuccess);
+        $this->assertNotNull($expected->url);
+
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $featuredProducts = $response->viewData('featuredProducts');
+        $this->assertCount(1, $featuredProducts);
+        $this->assertSame($expected->url, $featuredProducts[0]['inquiry_url']);
+    }
+
+    public function test_landing_page_aggregates_cta_warnings_and_preserves_primary_template_on_fallback_exception(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', '6281234567890');
+        Log::spy();
+
+        $generalCtx = WhatsAppTemplateContext::factory()->create(['context_key' => 'general_contact']);
+        WhatsAppTemplate::factory()->active()->for($generalCtx, 'context')->create([
+            'body' => 'Halo {{business_name}}',
+        ]);
+        $primaryCtx = WhatsAppTemplateContext::factory()->create(['context_key' => 'product_inquiry']);
+        $primaryTemplate = WhatsAppTemplate::factory()->active()->for($primaryCtx, 'context')->create([
+            'body' => 'Tanya {{product_name}} ({{product_price}})',
+        ]);
+        $fallbackCtx = WhatsAppTemplateContext::factory()->create(['context_key' => 'availability_inquiry']);
+        WhatsAppTemplate::factory()->active()->for($fallbackCtx, 'context')->create([
+            'body' => 'Cek stok {{product_name}}',
+        ]);
+
+        $category = Category::factory()->create(['is_active' => true]);
+        $okProduct = Product::factory()->for($category, 'category')->published()->create([
+            'name' => 'Nasi Tempong',
+            'price' => 25000,
+            'is_featured' => true,
+        ]);
+        $failingProduct1 = Product::factory()->for($category, 'category')->published()->create([
+            'name' => 'Produk Bermasalah 1',
+            'price' => 15000,
+            'is_featured' => true,
+        ]);
+        $failingProduct2 = Product::factory()->for($category, 'category')->published()->create([
+            'name' => 'Produk Bermasalah 2',
+            'price' => 18000,
+            'is_featured' => true,
+        ]);
+
+        $this->app->bind(WhatsAppProductProviderInterface::class, function () use ($okProduct, $failingProduct1, $failingProduct2) {
+            return new class($okProduct->id, [$failingProduct1->id, $failingProduct2->id]) implements WhatsAppProductProviderInterface {
+                /** @param list<int> $failingIds */
+                public function __construct(private int $okId, private array $failingIds) {}
+
+                public function findPublishedById(int $productId): ?WhatsAppProductSnapshot
+                {
+                    if (in_array($productId, $this->failingIds, true)) {
+                        throw new RuntimeException('Simulated lookup failure');
+                    }
+
+                    if ($productId === $this->okId) {
+                        return new WhatsAppProductSnapshot($productId, 'Nasi Tempong', 25000, isAvailable: true, isPublished: true);
+                    }
+
+                    return null;
+                }
+            };
+        });
+
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $featuredProducts = $response->viewData('featuredProducts');
+        $okItem = collect($featuredProducts)->firstWhere('id', $okProduct->id);
+        $this->assertNotNull($okItem);
+        $this->assertSame(
+            'https://wa.me/6281234567890?text=' . rawurlencode('Tanya Nasi Tempong (Rp 25.000)'),
+            $okItem['inquiry_url'],
+        );
+        $this->assertDatabaseHas('whatsapp_templates', [
+            'id' => $primaryTemplate->id,
+            'is_active' => true,
+        ]);
+
+        Log::shouldHaveReceived('warning')
+            ->once()
+            ->withArgs(function (string $message, array $context) use ($failingProduct1, $failingProduct2): bool {
+                return str_contains($message, 'Failed to generate landing WhatsApp CTA URL')
+                    && ($context['failed_count'] ?? null) === 2
+                    && in_array($failingProduct1->id, $context['product_ids'] ?? [], true)
+                    && in_array($failingProduct2->id, $context['product_ids'] ?? [], true);
+            });
+    }
+
+    public function test_landing_page_query_count_remains_bounded_as_featured_products_grow(): void
+    {
+        $this->withoutVite();
+        Config::set('whatsapp.business_number', '6281234567890');
+
+        $productCtx = WhatsAppTemplateContext::factory()->create(['context_key' => 'product_inquiry']);
+        WhatsAppTemplate::factory()->active()->for($productCtx, 'context')->create([
+            'body' => 'Tanya {{product_name}}',
+        ]);
+
+        $category = Category::factory()->create(['is_active' => true]);
+        Product::factory()->for($category, 'category')->published()->create([
+            'is_featured' => true,
+        ]);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get(route('home'))->assertOk();
+        $queriesWithOne = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        Product::factory()->count(4)->for($category, 'category')->published()->create([
+            'is_featured' => true,
+        ]);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get(route('home'))->assertOk();
+        $queriesWithFive = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        $this->assertLessThanOrEqual($queriesWithOne + 20, $queriesWithFive);
     }
 }

@@ -272,4 +272,36 @@ class WhatsAppLinkGeneratorTest extends TestCase
         $this->assertNull($result->url);
         $this->assertSame(['Pesan WhatsApp tidak dapat dibuat karena hasil pesan kosong.'], $result->errors);
     }
+
+    public function test_it_rejects_negative_product_price_without_clamping(): void
+    {
+        Config::set('whatsapp.business_number', '6281234567890');
+        $orderCtx = WhatsAppTemplateContext::factory()->create(['context_key' => 'order']);
+        WhatsAppTemplate::factory()->active()->for($orderCtx, 'context')->create([
+            'body' => 'Pesan {{product_name}} x{{quantity}} = {{order_total}}',
+        ]);
+        $inquiryCtx = WhatsAppTemplateContext::factory()->create(['context_key' => 'product_inquiry']);
+        WhatsAppTemplate::factory()->active()->for($inquiryCtx, 'context')->create([
+            'body' => 'Tanya {{product_name}} ({{product_price}})',
+        ]);
+
+        $negativePriceProvider = new class implements WhatsAppProductProviderInterface {
+            public function findPublishedById(int $productId): ?WhatsAppProductSnapshot
+            {
+                return new WhatsAppProductSnapshot($productId, 'Produk Negatif', -5000, isAvailable: true, isPublished: true);
+            }
+        };
+
+        $generator = new WhatsAppLinkGenerator($this->registry, $this->lifecycle, $this->normalizer, $negativePriceProvider);
+
+        $orderResult = $generator->generate('order', new WhatsAppCustomerInput(1, 2), allowPending: true);
+        $this->assertFalse($orderResult->isSuccess);
+        $this->assertNull($orderResult->url);
+        $this->assertSame(['Product [1] has an invalid price.'], $orderResult->errors);
+
+        $inquiryResult = $generator->generate('product_inquiry', new WhatsAppCustomerInput(1), allowPending: true);
+        $this->assertFalse($inquiryResult->isSuccess);
+        $this->assertNull($inquiryResult->url);
+        $this->assertSame(['Product [1] has an invalid price.'], $inquiryResult->errors);
+    }
 }

@@ -78,9 +78,10 @@ class HomeController extends Controller
             }
 
             $canInquire = $this->canGenerateInquiryLinks($settingsService);
+            $failedCtaProductIds = [];
 
-            return $products
-                ->map(function (Product $product) use ($with, $canInquire, $whatsAppLinkGenerator): array {
+            $mapped = $products
+                ->map(function (Product $product) use ($with, $canInquire, $whatsAppLinkGenerator, &$failedCtaProductIds): array {
                     $image = in_array('primaryImage', $with, true)
                         ? ($product->primaryImage ?? $product->images->first())
                         : null;
@@ -105,11 +106,20 @@ class HomeController extends Controller
                         'image_height' => $image?->height ?? 600,
                         'detail_url' => route('products.show', $product->slug),
                         'inquiry_url' => $canInquire
-                            ? $this->resolveProductInquiryUrl($whatsAppLinkGenerator, $product->id)
+                            ? $this->resolveProductInquiryUrl($whatsAppLinkGenerator, $product->id, $failedCtaProductIds)
                             : null,
                     ];
                 })
                 ->all();
+
+            if ($failedCtaProductIds !== []) {
+                Log::warning('Failed to generate landing WhatsApp CTA URL for one or more featured products.', [
+                    'failed_count' => count($failedCtaProductIds),
+                    'product_ids' => array_slice($failedCtaProductIds, 0, self::FEATURED_LIMIT),
+                ]);
+            }
+
+            return $mapped;
         } catch (Throwable) {
             return [];
         }
@@ -184,9 +194,14 @@ class HomeController extends Controller
 
     /**
      * Same generator and context fallback order as the product detail page.
+     *
+     * @param  list<int>  $failedCtaProductIds
      */
-    private function resolveProductInquiryUrl(WhatsAppLinkGenerator $whatsAppLinkGenerator, int $productId): ?string
-    {
+    private function resolveProductInquiryUrl(
+        WhatsAppLinkGenerator $whatsAppLinkGenerator,
+        int $productId,
+        array &$failedCtaProductIds,
+    ): ?string {
         try {
             foreach (['product_inquiry', 'availability_inquiry'] as $context) {
                 $result = $whatsAppLinkGenerator->generate(
@@ -202,11 +217,8 @@ class HomeController extends Controller
             }
 
             return null;
-        } catch (Throwable $exception) {
-            Log::warning('Unexpected error generating landing hero WhatsApp CTA URL.', [
-                'product_id' => $productId,
-                'error' => $exception->getMessage(),
-            ]);
+        } catch (Throwable) {
+            $failedCtaProductIds[] = $productId;
 
             return null;
         }
